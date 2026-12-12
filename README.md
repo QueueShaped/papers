@@ -21,6 +21,14 @@ results in the fifth. All five drafts await independent review.
 | Unique factorization of finite abstract storage devices | [PDF](abstract-storage/main.pdf) · [Typst](abstract-storage/main.typ) | [Lean proof and audit](abstract-storage/README.md) |
 | What balanced agreement reveals about additive noise | [Read online](balanced-agreement/paper.md) · [PDF](balanced-agreement/main.pdf) · [Typst](balanced-agreement/main.typ) | [Lean and exact checks](balanced-agreement/README.md) |
 
+## Essay
+
+**[A queue is queue-shaped](generative-abstraction/README.md)** explores how
+to build four billion queues that agree on every ordinary call, then
+uses a restart and a refused write to tell them apart.
+The [Lean companion](generative-abstraction/lean/Queue.lean) checks the
+construction, its converse for the queue and the two failure scenarios.
+
 ## Contributions
 
 The drafts dated 7 December 2026 propose answers to two questions that the
@@ -154,7 +162,8 @@ make lean
 make examples
 ```
 
-`make check` runs both for these four drafts. Those checks require no
+`make check` runs both for these four drafts and checks the essay's
+Lean companion. Those checks require no
 mathlib or third-party Python packages. The [SAT notes](growing-width-sat/README.md), [Hitting Set notes](hitting-set/README.md),
 [observation notes](observation-width/README.md) and
 [agreement notes](balanced-agreement/README.md) give the commands and
