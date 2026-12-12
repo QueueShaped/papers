@@ -1,6 +1,6 @@
 # What balanced agreement reveals about additive noise
 
-[Paper](main.pdf) · [Typst source](main.typ) · [Lean certificate](lean/Agreement.lean) · [Exact checks](check.py)
+[Read online](paper.md) · [PDF](main.pdf) · [Typst source](main.typ) · [Lean certificate](lean/Agreement.lean) · [Exact checks](check.py)
 
 **Working draft, 12 December 2026. No independent review.**
 
