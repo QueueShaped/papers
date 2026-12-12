@@ -27,7 +27,7 @@
     #set par(justify: false, leading: 0.4em)
     #set text(size: 10pt, fill: ink)
     *This paper has not been independently reviewed.* \
-    Starting from the idea of decomposing systems into reusable parts, OpenAI Codex developed the mathematical arguments, drafted the paper and formalized the main results in Lean 4.
+    See #link(<methods>)[Methods and contributions] for research and AI credits.
   ]
 ]
 
@@ -50,6 +50,10 @@ $ A equiv U V, quad B equiv W Z, quad C equiv U W, quad D equiv V Z. $
 We call this *common refinement*. None of the four pieces has to be prime.
 
 *Why both steps matter.* Products can hide their coordinates twice. A reader sees partitions with no indication of which factor contributed which block. Even after we recover the read coordinates, two disconnected pieces may respond identically to every named read within their respective state sets. The proof first aligns the names and then recovers how many copies of each piece occur.
+
+#heading(level: 2, numbering: none)[Methods and contributions] <methods>
+
+Astraea proposed using the decomposition of systems into reusable parts to identify related open problems in mathematics. OpenAI Codex identified the question of König, Maurer and Tessaro, developed the common-refinement proof, drafted the paper and formalized the main results in Lean 4.
 
 #pagebreak()
 = From mutual reduction to common read coordinates

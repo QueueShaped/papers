@@ -32,8 +32,7 @@
     #set par(justify: false, leading: 0.4em)
     #set text(size: 10pt, fill: ink)
     *This paper has never been reviewed.* \
-    Starting from the idea of summarizing all possible observations compactly, OpenAI Codex developed the mathematical
-    arguments, drafted the paper and formalized selected results in Lean 4.
+    See #link(<methods>)[Methods and contributions] for research and AI credits.
   ]
 ]
 
@@ -414,6 +413,10 @@ The claim here concerns the number of residual functions for this
 particular observation-selection map. The pair erasers, the two ways
 to supply agreeing witnesses and the matching obstruction give the
 quantitative bounds.
+
+#heading(level: 2, numbering: none)[Methods and contributions] <methods>
+
+Astraea identified the need for a compact summary that preserves distinctions across all possible executions. The method tracks pairs of executions that the purchased observations still cannot distinguish. OpenAI Codex formulated the ordered width question, derived the bounds, drafted the paper and formalized selected results in Lean 4.
 
 == Companion checks
 

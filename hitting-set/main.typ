@@ -43,8 +43,7 @@ bounded-rank Hitting Set]
     #set par(justify: false, leading: 0.4em)
     #set text(size: 10pt, fill: ink)
     *This paper has never been reviewed.* \
-    Starting from the idea of reusing local solutions across intervals, OpenAI Codex developed the mathematical
-    arguments, drafted the paper and formalized selected results in Lean 4.
+    See #link(<methods>)[Methods and contributions] for research and AI credits.
   ]
 ]
 
@@ -581,6 +580,10 @@ Each interval chooses independently from the lists, using fresh bits and its own
 labels. Edges may cross intervals. Both padded lists take $2^(L^(O_d (1)))$ time to build
 and polylogarithmic space to retain. Reuse preserves the exponent. The factor of
 $log log k$ saved there comes from fitting membership and budget into $O_d(k)$ bits.
+
+#heading(level: 2, numbering: none)[Methods and contributions] <methods>
+
+Astraea connected the counting algorithm’s reuse principle to Hitting Set, motivating the restriction argument for smaller intervals. OpenAI Codex developed that argument, the private-edge encoding and the budget analysis, drafted the paper and formalized selected results in Lean 4.
 
 == Companion checks
 

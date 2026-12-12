@@ -2,8 +2,11 @@
 
 This paper has never been reviewed.
 
-Starting from the idea of compact summaries that preserve every possible
-observation, OpenAI Codex formulated the ordered width question and
+## Methods and contributions
+
+Astraea identified the need for a compact summary that preserves distinctions across all possible executions.
+
+OpenAI Codex formulated the ordered width question and
 developed the bounds and constructions. Codex drafted the paper,
 formalized selected results in Lean 4 and wrote the companion checks.
 

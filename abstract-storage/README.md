@@ -2,9 +2,13 @@
 
 [Paper](main.pdf) · [Typst source](main.typ) · [Theorem statements](formal/Storage/Statement.lean) · [Axiom audit](formal/Storage.lean)
 
-**Working draft, 10 December 2026. No independent review.** Starting
-from the idea of decomposing a system into reusable parts, OpenAI Codex
-developed the mathematics, wrote the paper and formalized the main results
+**Working draft, 10 December 2026. No independent review.**
+
+## Methods and contributions
+
+Astraea proposed using the decomposition of systems into reusable parts to identify related open problems in mathematics.
+
+OpenAI Codex identified the factorization question, developed the mathematics, wrote the paper and formalized the main results
 in Lean 4. The proof uses classical choice and gives no efficient
 factorization algorithm. No claim of priority is made.
 

@@ -2,9 +2,12 @@
 
 This paper has never been reviewed.
 
+## Methods and contributions
+
+Astraea connected the counting algorithm’s reuse principle to Hitting Set, motivating the restriction argument for smaller intervals.
+
 OpenAI Codex developed the private-edge encoding, restriction proof and
-running-time analysis from the idea of reusing local solutions across
-intervals. Codex drafted the paper, formalized selected results in Lean 4
+running-time analysis. Codex drafted the paper, formalized selected results in Lean 4
 and wrote the companion checks.
 
 [Paper](main.pdf) · [Typst source](main.typ)

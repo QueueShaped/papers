@@ -1,6 +1,6 @@
 LEAN ?= lean
 PYTHON ?= python3
-PAPERS := growing-width-sat hitting-set observation-width
+PAPERS := growing-width-sat hitting-set observation-width balanced-agreement
 
 .PHONY: check lean examples storage
 check: lean examples

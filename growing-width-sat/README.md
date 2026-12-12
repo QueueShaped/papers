@@ -2,8 +2,11 @@
 
 This paper has never been reviewed.
 
-OpenAI Codex developed the counting argument and growing-width analysis
-from the idea of reusing counts across groups of variables. Codex drafted
+## Methods and contributions
+
+Astraea proposed solving groups once and reusing their answers to improve the running-time exponent.
+
+OpenAI Codex developed the counting argument and growing-width analysis. Codex drafted
 the paper, formalized selected results in Lean 4 and wrote the companion
 checks.
 

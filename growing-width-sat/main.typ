@@ -44,8 +44,7 @@
     #set par(justify: false, leading: 0.4em)
     #set text(size: 10pt, fill: ink)
     *This paper has never been reviewed.* \
-    Starting from the idea of reusing counts across groups of variables, OpenAI Codex developed the mathematical
-    arguments, drafted the paper and formalized selected results in Lean 4.
+    See #link(<methods>)[Methods and contributions] for research and AI credits.
   ]
 ]
 
@@ -969,6 +968,10 @@ log n)))$ for polynomially many unrestricted clauses. Even reaching width $Theta
 for subexponential counting would require an improvement over #eq(<eq:condition>). A
 concrete question is whether one can control the deformation degree of a complete clause
 without adding the separate degree bounds of its literal positions.
+
+#heading(level: 2, numbering: none)[Methods and contributions] <methods>
+
+Astraea proposed solving groups once and reusing their answers to improve the running-time exponent. The recursive cuts specify which values a group must expose at its boundary. OpenAI Codex developed the signed sparsification, interpolation and running-time arguments, drafted the paper and formalized selected results in Lean 4.
 
 *Finite check of recovery.* The companion script `check.py` takes $(x_0 or x_1) and(not
 x_0 or x_2)$, with mutually exclusive failure bits $f\, g$. One evenness test on $5 f + 3
