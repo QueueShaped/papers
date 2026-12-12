@@ -53,7 +53,7 @@ The profile measures consensus. No ground-truth label enters the objective. Dist
 
 #heading(level: 2, numbering: none)[Methods and contributions] <methods>
 
-Astraea framed the problem of determining when further observations stop distinguishing systems and when the remaining ambiguity changes a decision. We study these questions separately by comparing full agreement profiles and sets of optimal rules. OpenAI Codex derived the balanced witnesses, sharp bound and optimizer construction, drafted the paper and formalized the three-bit example in Lean 4.
+Astraea framed the problem of determining when further observations stop distinguishing systems and when the remaining ambiguity changes a decision. We study these questions separately by comparing full agreement profiles and sets of optimal rules. OpenAI Codex derived the balanced witnesses, sharp bound and optimizer construction, drafted the paper and formalized all three main results in Lean 4.
 
 #pagebreak()
 = What one order determines
@@ -196,7 +196,7 @@ Every selector receiving only the common triple law and previous optimal scores 
 
 Pebody #pe, Theorems 8 and 10, supplies the reconstruction criterion and the underlying family in §5. For the numerical example, complement all three bits in his §4 weight function with slopes $(202,200,200)$ and intercepts $(99,299)$ or $(299,99)$, then divide by 4000. Domokos #dom, Theorem 2.1, relates separating invariant monomials to zero-sum relations. Here translation and sign act on frequency $s$ with weight $(1,s)$. Our question is whether the restricted unanimity scores can expose the relevant discrepancy at the very first possible order. Lemma 2 constructs the balanced test that does so.
 
-*Scope and checks.* The full-support examples have zeros in the Walsh spectrum. If all moments are nonzero, equality of triple laws gives $delta_s delta_t delta_(s+t)=1$ with $delta_0=1$, forcing a translation. The results describe exact identifiability and give no sample complexity guarantee. The companion Lean file checks the specific $K=4$ pair by finite enumeration. The general theorems have written proofs. We make no claim of priority.
+*Scope and checks.* The full-support examples have zeros in the Walsh spectrum. If all moments are nonzero, equality of triple laws gives $delta_s delta_t delta_(s+t)=1$ with $delta_0=1$, forcing a translation. The results describe exact identifiability and give no sample complexity guarantee. The Lean project proves Theorems 1, 4 and 6 and Corollaries 3 and 5. Its proofs use different witnesses and a recurrence for the score gap. A separate Lean file checks the $K=4$ example by enumeration. We make no claim of priority.
 
 #heading(numbering: none)[References]
 #block[

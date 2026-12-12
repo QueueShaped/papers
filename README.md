@@ -10,8 +10,8 @@ the information a summary must preserve and connections between problems.
 **AI disclosure.** OpenAI Codex developed the mathematical arguments,
 drafted the papers, wrote the companion programs and formalized results
 in Lean 4. Lean covers selected steps in the first three drafts, the
-main theorem under the fourth draft’s assumptions and the finite
-three-bit example in the fifth. All five drafts await independent review.
+main theorem under the fourth draft’s assumptions and all three main
+results in the fifth. All five drafts await independent review.
 
 | Paper | Read | Check |
 | --- | --- | --- |
@@ -20,14 +20,6 @@ three-bit example in the fifth. All five drafts await independent review.
 | The width of exact observation selection | [PDF](observation-width/main.pdf) · [Typst](observation-width/main.typ) | [Lean and examples](observation-width/README.md) |
 | Unique factorization of finite abstract storage devices | [PDF](abstract-storage/main.pdf) · [Typst](abstract-storage/main.typ) | [Lean proof and audit](abstract-storage/README.md) |
 | What balanced agreement reveals about additive noise | [Read online](balanced-agreement/paper.md) · [PDF](balanced-agreement/main.pdf) · [Typst](balanced-agreement/main.typ) | [Lean and exact checks](balanced-agreement/README.md) |
-
-## Research direction by paper
-
-- **[Counting CNF models](growing-width-sat/main.pdf#page=17).** Astraea proposed solving groups once and reusing their answers to improve the running-time exponent.
-- **[Hitting Set](hitting-set/main.pdf#page=10).** Astraea connected the counting algorithm’s reuse principle to Hitting Set, motivating the restriction argument for smaller intervals.
-- **[Observation selection](observation-width/main.pdf#page=7).** Astraea identified the need for a compact summary that preserves distinctions across all possible executions.
-- **[Abstract storage](abstract-storage/main.pdf#page=1).** Astraea proposed using the decomposition of systems into reusable parts to identify related open problems in mathematics.
-- **[Balanced agreement](balanced-agreement/main.pdf#page=1).** Astraea framed the problem of determining when further observations stop distinguishing systems and when the remaining ambiguity changes a decision.
 
 ## Contributions
 
@@ -138,20 +130,22 @@ Keeping only the best scores and rules loses information. For any integer
 $K\ge4$, two three-bit laws can give identical joint distributions of
 three reports and identical optimal scores and rules below $K$, yet
 require disjoint optimal rules from $K$ onward. The
-[Lean certificate](balanced-agreement/lean/Agreement.lean) checks a
-specific switch at four. The general theorems have written proofs.
+[Lean proofs](balanced-agreement/README.md#formal-proofs) cover the
+profile criterion, the sharp order and the switch for every such $K$.
 
 ## Reading and checking
 
 Each PDF has a standalone Typst source in the same directory. To rebuild
 a paper with Typst 0.15.0, run `typst compile main.typ` in its directory.
 
-The formal proofs use [Lean 4.19.0](https://lean-lang.org/install/). The
-[abstract storage project](abstract-storage/README.md#reproduce) also
-uses pinned mathlib dependencies. Run `make storage` to build it and
-audit its axioms.
+The formal proofs use [Lean 4.19.0](https://lean-lang.org/install/).
+The [abstract storage](abstract-storage/README.md#reproduce) and
+[balanced agreement](balanced-agreement/README.md#reproduce) projects
+pin mathlib. Run `make storage` or `make agreement` to build each project
+and audit the axioms its main theorems use.
 
-For the first three drafts and the balanced agreement draft, Lean needs only the standard library.
+The first three drafts and the separate agreement example at $K=4$
+use only Lean’s standard library.
 The small examples use Python 3.10 or later with assertions enabled.
 Run any of these independently from the repository root.
 

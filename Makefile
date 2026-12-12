@@ -2,7 +2,7 @@ LEAN ?= lean
 PYTHON ?= python3
 PAPERS := growing-width-sat hitting-set observation-width balanced-agreement
 
-.PHONY: check lean examples storage
+.PHONY: check lean examples storage agreement
 check: lean examples
 
 lean:
@@ -18,3 +18,6 @@ examples:
 
 storage:
 	cd abstract-storage/formal && lake build
+
+agreement:
+	cd balanced-agreement/formal && lake build

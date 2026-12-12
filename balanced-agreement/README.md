@@ -1,12 +1,12 @@
 # What balanced agreement reveals about additive noise
 
-[Read online](paper.md) · [PDF](main.pdf) · [Typst source](main.typ) · [Lean certificate](lean/Agreement.lean) · [Exact checks](check.py)
+[Read online](paper.md) · [PDF](main.pdf) · [Typst source](main.typ) · [Lean proofs](formal/Balance.lean) · [Finite example](lean/Agreement.lean) · [Exact checks](check.py)
 
 **Working draft, 12 December 2026. No independent review.**
 
 ## Methods and contributions
 
-Astraea framed the problem of determining when further observations stop distinguishing systems and when the remaining ambiguity changes a decision. OpenAI Codex developed the mathematical model, constructed the balanced witnesses and optimizer examples, proved the bounds in the draft, wrote the paper and checks, and formalized the finite example in Lean 4.
+Astraea framed the problem of determining when further observations stop distinguishing systems and when the remaining ambiguity changes a decision. OpenAI Codex developed the mathematical model, constructed the balanced witnesses and optimizer examples, proved the bounds in the draft, wrote the paper and checks, and formalized all three main results and the finite example in Lean 4.
 
 ## Three results
 
@@ -18,9 +18,34 @@ A hidden uniform binary vector generates reports by adding independent draws fro
 
 The observer bound concerns the order of the experiment. It does not bound the number of rules queried or the precision needed to estimate probabilities.
 
+## Formal proofs
+
+[Balance.lean](formal/Balance.lean) lists the main statements and checks their dependencies. The build fails if any of them depends on an axiom outside `propext`, `Classical.choice` and `Quot.sound`. This includes dependencies introduced by unfinished proofs.
+
+| Paper | Lean | What the proof checks |
+| --- | --- | --- |
+| Experiment, §1 | [`score_eq_unanimity`](formal/Balance/Unanimity.lean) | For every positive observer count, the score equals the probability of unanimous decisions, summed over independent noise draws and the shared uniform input. |
+| Theorem 1 and Lemma 2 | [`profile_iff`, `balanced_witness`](formal/Balance/Profile.lean) | The criterion holds for every dimension and every integer order at least two. The [product test](formal/Balance/Criterion.lean) compares moments directly. With equal magnitudes, products containing a zero vanish for both laws, and the remaining tests compare signs. |
+| Corollary 3 | [`first_difference`](formal/Balance/First.lean), [`lower_profiles`](formal/Balance/Profile.lean) | A single balanced rule distinguishes the laws at the first discrepancy and every larger order. |
+| Theorem 4 | [`sharp_order`, `sharp_pair`](formal/Balance/Sharp.lean) | The bound is necessary and sufficient. In every dimension at least three, strictly positive laws attain it. |
+| Corollary 5 | [`all_orders_iff`](formal/Balance/Bound.lean) | The residual ambiguity is translation and optional reflection about uniform, subject to nonnegative masses. |
+| Theorem 6 | [`prescribed_switch`](formal/Balance/Switch.lean) | For every integer $K\ge4$, the full triple laws agree, the profiles first differ at four, and the winners first separate at $K$ and stay disjoint. |
+
+The formal proofs take several different routes from the paper. For Lemma 2 they modify a parity rule on selected [patterns of signs](formal/Balance/Pulse.lean). For the sharp lower bound they [translate an affine circuit](formal/Balance/Axes.lean) away from zero. For Theorem 6 they [classify eight decisions](formal/Balance/Discrete.lean) without fixing the order or the noise parameter. A [recurrence](formal/Balance/Persistence.lean) controls the sign of the score gap. At a zero of the sum of two consecutive gaps, the earlier gap must be negative and the later one positive. The strict inequalities hold on an open interval, so [the parameter can be rational](formal/Balance/Crossing.lean).
+
+The paper compares profiles from order two onward. For every rule and law, the algebraic formula in Lean gives $A_1=1$ and $A_0=2$. Including those constants in the all-orders equivalence adds no information. Only positive orders have the probability interpretation used here.
+
 ## Reproduce
 
-Run from the repository root with Typst 0.15.0, Lean 4.19.0 and Python 3.10 or later. No mathlib or third-party Python packages are needed.
+Run `make agreement` from the repository root to build the general proofs. The project pins Lean and mathlib to v4.19.0. The first run needs network access for dependencies. To fetch prebuilt mathlib dependencies before building, run the following from the repository root.
+
+```sh
+cd balanced-agreement/formal
+lake exe cache get
+lake build
+```
+
+The paper and the separate finite checks use Typst 0.15.0, Lean 4.19.0 with the standard library, and Python 3.10 or later. Run these commands from the repository root.
 
 ```sh
 typst compile balanced-agreement/main.typ
@@ -28,7 +53,7 @@ lean -DwarningAsError=true balanced-agreement/lean/Agreement.lean
 python3 -I balanced-agreement/check.py
 ```
 
-The [Lean file](lean/Agreement.lean) checks only the example with $K=4$ and $(a,c)=(100,101)/500$. It verifies positive integer weights totaling 4000 per law, then checks all 512 ordered triples and enumerates all 70 balanced rules. Each rule is an eight-bit truth table, with bit $y$ giving the decision on report $y$. The two maximizing masks for the positive law are 85 and 170. The negative law has the eight translated majorities. Agreement numerators have denominator $8\cdot4000^q$. The kernel checks the statements by reduction. The interpretation of the masks and the general results are proved in the paper.
+The [standalone Lean file](lean/Agreement.lean) checks the example with $K=4$ and $(a,c)=(100,101)/500$. It verifies positive integer weights totaling 4000 per law, then checks all 512 ordered triples and enumerates all 70 balanced rules. Each rule is an eight-bit truth table, with bit $y$ giving the decision on report $y$. The two maximizing masks for the positive law are 85 and 170. The negative law has the eight translated majorities. Agreement numerators have denominator $8\cdot4000^q$. The kernel checks the statements by reduction.
 
 The [Python program](check.py) uses integers throughout. It checks all 2,187 three-bit choices of spectral support and relative signs at a fixed common nonzero magnitude with the first spectrum positive. It compares the criterion with direct agreement profiles at orders two through six, up to complement. It also checks both forms of the witness through circuit size 14, the exact four-bit gap, and explicit examples with first optimizer switches from 4 through 64. For each switch it enumerates all balanced rules at orders 2, 3, $K-1$, $K$, $K+1$ and $2K$. These are finite cross-checks of the written proofs.
 
