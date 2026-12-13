@@ -89,7 +89,7 @@ function render(source, sourceFile) {
 }
 const read = (f) => fs.readFile(path.join(root, f), "utf8");
 const stripTitle = (s) => s.replace(/^# .+\n+/, "");
-const disclosure = `<aside class="review-note"><span class="note-label">A note on status</span> These are working drafts, not independently reviewed results. Astraea shaped the research direction; OpenAI Codex developed the arguments, original prose, programs, and Lean formalizations. Formal coverage varies by paper. <a href="${url("about/")}">Read the methods &amp; caveats&nbsp;↗</a></aside>`;
+const disclosure = `<aside class="review-note"><span class="note-label">A note on status</span> These working drafts await independent review. Astraea directed the research. OpenAI Codex drafted the five papers and developed the mathematical arguments, programs and Lean formalizations. Formal coverage varies by paper. Each essay describes how it was written. <a href="${url("about/")}">Read the methods &amp; caveats&nbsp;↗</a></aside>`;
 function shell({ title, description, route = "", content, kind = "page" }) {
   const canonical = `${origin}${url(route)}`;
   return `<!doctype html>
@@ -157,8 +157,30 @@ await fs.copyFile(
   path.join(root, "node_modules/@fontsource-variable/source-serif-4/LICENSE"),
   path.join(out, "assets/fonts/LICENSE"),
 );
+const essays = [
+  {
+    slug: "queue-carpet",
+    title: "Where did the 33rd bit go?",
+    date: "13 December 2026",
+    isoDate: "2026-12-13",
+    description: "Eleven queues, two tests each. How much does it cost to sleep on a decision?",
+    topic: "Information & flexibility",
+    companion: "check.py",
+    companionLabel: "Encoder and checks",
+  },
+  {
+    slug: "generative-abstraction",
+    title: "A queue is queue-shaped",
+    date: "12 December 2026",
+    isoDate: "2026-12-12",
+    description: "How to build four billion queues and lose one job.",
+    topic: "Abstraction in practice",
+    companion: "lean/Queue.lean",
+    companionLabel: "Lean companion",
+  },
+];
 // Publish only tracked research assets, never build caches or uncommitted drafts.
-const dirs = [...papers.map((p) => p.slug), "generative-abstraction"];
+const dirs = [...papers, ...essays].map((p) => p.slug);
 const tracked = execFileSync("git", ["ls-files", "-z", "--", ...dirs], {
   cwd: root,
   encoding: "utf8",
@@ -172,7 +194,7 @@ for (const file of tracked) {
 }
 
 const posts = [
-  { slug: "generative-abstraction", title: "A queue is queue-shaped", kind: "Essay", date: "12 December 2026", isoDate: "2026-12-12", description: "How to build four billion queues and lose one job.", topic: "Abstraction & debugging" },
+  ...essays.map(e => ({ ...e, kind: "Essay" })),
   ...[...papers].reverse().map(p => ({ ...p, kind: "Paper", isoDate: `2026-12-${p.date.split(" ")[0].padStart(2,"0")}`, topic: p.category }))
 ];
 const categories = [
@@ -220,21 +242,27 @@ await write(
     actions: `<a href="${url("balanced-agreement/")}">Read the paper ←</a>`,
   }),
 );
-await write(
-  "generative-abstraction",
-  article({
-    title: "A queue is queue-shaped",
-    dek: "How to build four billion queues and lose one job.",
-    eyebrow: "Essay / Abstraction in practice",
-    route: "generative-abstraction/",
-    source: (await read("generative-abstraction/README.md")).replace(
-      "*How to build four billion queues and lose one job*",
-      "",
-    ),
-    sourceFile: "generative-abstraction/README.md",
-    actions: `<a href="${url("generative-abstraction/lean/Queue.lean")}">Lean companion ↗</a><a href="${repo}/tree/main/generative-abstraction">Original source ↗</a>`,
-  }),
-);
+for (const essay of essays) {
+  const sourceFile = `${essay.slug}/README.md`;
+  // Keep the README collapsible on GitHub. Convert only its simple disclosure
+  // blocks to the site's escaped Markdown containers without enabling raw HTML.
+  const source = (await read(sourceFile))
+    .replace(`*${essay.description.replace(/\.$/, "")}*`, "")
+    .replace(/^<details>\n<summary>([^<>\n]+)<\/summary>\n([\s\S]*?)^<\/details>$/gm,
+      "::: details $1\n$2:::");
+  await write(
+    essay.slug,
+    article({
+      title: essay.title,
+      dek: essay.description,
+      eyebrow: `Essay / ${escape(essay.topic)}`,
+      route: `${essay.slug}/`,
+      source,
+      sourceFile,
+      actions: `<a href="${url(essay.slug + "/" + essay.companion)}">${escape(essay.companionLabel)} ↗</a><a href="${repo}/tree/main/${essay.slug}">Original source ↗</a>`,
+    }),
+  );
+}
 await write(
   "about",
   article({
@@ -261,7 +289,7 @@ await fs.writeFile(path.join(out, ".nojekyll"), "");
 const routes = [
   "",
   "about/",
-  "generative-abstraction/",
+  ...essays.map((e) => e.slug + "/"),
   "balanced-agreement/checks/",
   ...papers.map((p) => p.slug + "/"),
 ];

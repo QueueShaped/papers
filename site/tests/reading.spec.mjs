@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 const routes = [
   "",
+  "queue-carpet/",
   "generative-abstraction/",
   "growing-width-sat/",
   "hitting-set/",
@@ -69,6 +70,27 @@ test("readers can choose an independent post and its contents", async ({
   ).toBeInViewport();
   await expect(page.locator(".print-button")).toHaveCount(1);
 });
+test("the 33rd bit essay opens from the index and links into its proofs", async ({ page }) => {
+  await page.goto("/papers/");
+  await page.getByRole("link", { name: "Where did the 33rd bit go?", exact: true }).click();
+  await expect(page).toHaveURL(/\/queue-carpet\/$/);
+  const folds = page.locator(".prose .markdown-details");
+  await expect(folds).toHaveCount(7);
+  await expect(page.locator(".prose details[open]")).toHaveCount(0);
+  await page.goto("/papers/queue-carpet/#the-futamura-projections");
+  await expect(page.locator("#the-futamura-projections")).toBeInViewport();
+  await expect(page.locator(".prose details[open]")).toHaveCount(1);
+  for (const fold of await folds.all())
+    if (!(await fold.evaluate(element => element.open))) await fold.locator("summary").click();
+  await expect(page.locator(".prose details[open]")).toHaveCount(7);
+  const diagrams = page.locator(".prose img");
+  await expect(diagrams).toHaveCount(5);
+  for (const image of await diagrams.all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect.poll(() => image.evaluate(i => i.complete && i.naturalWidth > 0)).toBe(true);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+});
 test("content and math remain readable without JavaScript", async ({
   browser,
 }) => {
@@ -86,7 +108,7 @@ test("content and math remain readable without JavaScript", async ({
 
 test("category links jump to distinct essay and paper sections", async ({ page }) => {
   await page.goto("/papers/");
-  await expect(page.locator("#essays .post-entry")).toHaveCount(1);
+  await expect(page.locator("#essays .post-entry")).toHaveCount(2);
   await expect(page.locator("#papers .post-entry")).toHaveCount(5);
   await expect(page.locator("#demos .post-entry")).toHaveCount(0);
   await expect(page.locator("#demos")).toContainText("No demos published yet.");

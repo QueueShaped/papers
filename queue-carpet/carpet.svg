@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 1080 436" width="1080" height="436" role="img" aria-labelledby="title description">
+  <title id="title">From four queue reports to a Bedford–McMullen carpet</title>
+  <desc id="description">Rows encode 00, 01, 10, 11. Only 00 is in the left, clear column. The three other reports raise an alarm. Each retained rectangle contains the same pattern at the next step. The three grids show four, sixteen and 256 retained rectangles.</desc>
+  <defs>
+    <!-- Each affine map halves the width and quarters the height. -->
+    <g id="one">
+      <rect width="144" height="72" fill="#137871"/>
+      <path d="M144 72h144v216H144z" fill="#ba4b27"/>
+      <path d="M144 144h144m-144 72h144" fill="none" stroke="#fff" stroke-width="4"/>
+    </g>
+    <g id="two">
+      <use xlink:href="#one" transform="scale(.5 .25)"/>
+      <use xlink:href="#one" transform="translate(144 72) scale(.5 .25)"/>
+      <use xlink:href="#one" transform="translate(144 144) scale(.5 .25)"/>
+      <use xlink:href="#one" transform="translate(144 216) scale(.5 .25)"/>
+    </g>
+    <g id="three">
+      <use xlink:href="#two" transform="scale(.5 .25)"/>
+      <use xlink:href="#two" transform="translate(144 72) scale(.5 .25)"/>
+      <use xlink:href="#two" transform="translate(144 144) scale(.5 .25)"/>
+      <use xlink:href="#two" transform="translate(144 216) scale(.5 .25)"/>
+    </g>
+    <g id="four">
+      <use xlink:href="#three" transform="scale(.5 .25)"/>
+      <use xlink:href="#three" transform="translate(144 72) scale(.5 .25)"/>
+      <use xlink:href="#three" transform="translate(144 144) scale(.5 .25)"/>
+      <use xlink:href="#three" transform="translate(144 216) scale(.5 .25)"/>
+    </g>
+    <rect id="paper" width="288" height="288" fill="#eff3f5"/>
+    <path id="grid" d="M144 0v288M0 72h288M0 144h288M0 216h288"
+          fill="none" stroke="#fff" stroke-width="2.5"/>
+    <path id="next" d="M0 0h34m-10 -10 10 10 -10 10" fill="none" stroke="#607686"
+          stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <rect width="1080" height="436" fill="#fff"/>
+  <g font-family="system-ui, sans-serif" text-anchor="middle" fill="#172f44">
+    <g font-size="25" font-weight="600">
+      <text x="174" y="40">One report</text>
+      <text x="540" y="40">Two reports</text>
+      <text x="906" y="40">Four reports</text>
+    </g>
+    <g transform="translate(30 69)">
+      <use xlink:href="#paper"/>
+      <use xlink:href="#one"/>
+      <use xlink:href="#grid"/>
+      <g fill="#fff" font-family="monospace" font-size="30" font-weight="bold">
+        <text x="72" y="46">00</text>
+        <text x="216" y="118">01</text>
+        <text x="216" y="190">10</text>
+        <text x="216" y="262">11</text>
+      </g>
+      <g font-size="22" font-weight="600">
+        <text x="72" y="329" fill="#106960">Clear</text>
+        <text x="216" y="329" fill="#a83c1e">Alarm</text>
+      </g>
+    </g>
+    <use xlink:href="#next" x="340" y="213"/>
+    <g transform="translate(396 69)">
+      <use xlink:href="#paper"/>
+      <use xlink:href="#two"/>
+      <use xlink:href="#grid"/>
+    </g>
+    <use xlink:href="#next" x="706" y="213"/>
+    <g transform="translate(762 69)">
+      <use xlink:href="#paper"/>
+      <use xlink:href="#four"/>
+      <use xlink:href="#grid"/>
+    </g>
+    <g fill="#415968" font-size="22">
+      <text x="540" y="398">16 rectangles</text>
+      <text x="906" y="398">256 rectangles</text>
+    </g>
+  </g>
+</svg>
