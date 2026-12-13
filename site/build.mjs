@@ -83,6 +83,8 @@ function render(source, sourceFile) {
         sourceRoute(resolved) + (fragment ? `#${fragment}` : ""),
       );
       if (child.type === "image") child.attrSet("loading", "lazy");
+      if (attr === "href" && resolved.endsWith(".excalidraw"))
+        child.attrSet("download", path.posix.basename(resolved));
     }
   }
   return { html: md.renderer.render(tokens, md.options, {}), toc };
@@ -90,13 +92,17 @@ function render(source, sourceFile) {
 const read = (f) => fs.readFile(path.join(root, f), "utf8");
 const stripTitle = (s) => s.replace(/^# .+\n+/, "");
 const disclosure = `<aside class="review-note"><span class="note-label">A note on status</span> These working drafts await independent review. Astraea directed the research. OpenAI Codex drafted the five papers and developed the mathematical arguments, programs and Lean formalizations. Formal coverage varies by paper. Each essay describes how it was written. <a href="${url("about/")}">Read the methods &amp; caveats&nbsp;↗</a></aside>`;
-function shell({ title, description, route = "", content, kind = "page" }) {
+function shell({ title, description, route = "", content, kind = "page", interactive }) {
+  // Initialise an interactive essay before the reader resolves links to its controls.
+  const extras = interactive
+    ? `<link rel="stylesheet" href="${url("assets/" + interactive + ".css")}"><script src="${url("assets/" + interactive + ".js")}" defer></script>`
+    : "";
   const canonical = `${origin}${url(route)}`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(title)} · QueueShaped</title><meta name="description" content="${escape(description)}"><meta name="theme-color" content="#ffffff"><link rel="canonical" href="${canonical}">
 <meta property="og:site_name" content="QueueShaped"><meta property="og:type" content="${kind === "article" ? "article" : "website"}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${origin}${url("assets/social.svg")}">
-<link rel="icon" href="${url("assets/favicon.svg")}" type="image/svg+xml"><link rel="stylesheet" href="${url("assets/katex/katex.min.css")}"><link rel="stylesheet" href="${url("assets/style.css")}"><script src="${url("assets/reader.js")}" defer></script></head>
+<link rel="icon" href="${url("assets/favicon.svg")}" type="image/svg+xml"><link rel="stylesheet" href="${url("assets/katex/katex.min.css")}"><link rel="stylesheet" href="${url("assets/style.css")}">${extras}<script src="${url("assets/reader.js")}" defer></script></head>
 <body><a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><a class="wordmark" href="${url()}">QueueShaped</a><nav class="category-nav" aria-label="Main navigation"><a href="${url("#essays")}">Essays</a><a href="${url("#papers")}">Papers</a><a href="${url("#demos")}">Demos</a><a href="${url("about/")}">About</a></nav></header>
 ${content}
@@ -112,6 +118,7 @@ function article({
   actions = "",
   extra = "",
   next = "",
+  interactive,
 }) {
   const { html, toc } = render(stripTitle(source), sourceFile);
   const words = source.split(/\s+/).length;
@@ -120,6 +127,7 @@ function article({
     description: dek,
     route,
     kind: "article",
+    interactive,
     content: `<main id="main" class="article-page"><div class="article-heading"><a class="back-link" href="${url("#library")}">← All writing</a><p class="eyebrow">${eyebrow} <span>· ${Math.max(1, Math.ceil(words / 220))} min read</span></p><h1>${escape(title)}</h1><p class="dek">${escape(dek)}</p><div class="article-actions">${actions}<button class="print-button" type="button">Print / save PDF <span aria-hidden="true">↗</span></button></div></div>
 <div class="article-layout"><aside class="contents"><details><summary>On this page</summary><nav aria-label="Table of contents">${toc.map((t) => `<a href="#${escape(t.id)}">${escape(t.text)}</a>`).join("")}</nav></details></aside><div class="article-body">${extra}<article class="prose">${html}</article>${disclosure}${next}</div></div></main>`,
   });
@@ -158,6 +166,17 @@ await fs.copyFile(
   path.join(out, "assets/fonts/LICENSE"),
 );
 const essays = [
+  {
+    slug: "which-logs",
+    title: "When Can I Forget?",
+    date: "13 December 2026",
+    isoDate: "2026-12-13",
+    description: "Two teams each remove a duplicate log. What must a deployment controller remember to catch the mistake?",
+    topic: "Memory and observation",
+    companion: "check.py",
+    companionLabel: "Check the logging plans",
+    interactive: true,
+  },
   {
     slug: "queue-carpet",
     title: "Where did the 33rd bit go?",
@@ -243,6 +262,12 @@ await write(
   }),
 );
 for (const essay of essays) {
+  if (essay.interactive) {
+    for (const ext of ["css", "js"]) {
+      const file = `${essay.slug}.${ext}`;
+      await fs.copyFile(path.join(root, "site", file), path.join(out, "assets", file));
+    }
+  }
   const sourceFile = `${essay.slug}/README.md`;
   // Keep the README collapsible on GitHub. Convert only its simple disclosure
   // blocks to the site's escaped Markdown containers without enabling raw HTML.
@@ -254,6 +279,7 @@ for (const essay of essays) {
     essay.slug,
     article({
       title: essay.title,
+      interactive: essay.interactive ? essay.slug : undefined,
       dek: essay.description,
       eyebrow: `Essay / ${escape(essay.topic)}`,
       route: `${essay.slug}/`,

@@ -9,8 +9,8 @@ const files = (await fs.readdir(root, { recursive: true })).filter((f) =>
 );
 const decode = (s) =>
   s.replaceAll("&amp;", "&").replaceAll("&quot;", '"').replaceAll("&#39;", "'");
-test("build creates ten reading pages and a custom 404", () =>
-  assert.equal(files.length, 11));
+test("build creates eleven reading pages and a custom 404", () =>
+  assert.equal(files.length, 12));
 for (const file of files) {
   test(`${file}: accessible structure, valid math, and local links`, async () => {
     const html = await fs.readFile(path.join(root, file), "utf8");
@@ -69,6 +69,7 @@ test("all math is pre-rendered with accessible MathML", async () => {
   for (const file of [
     "generative-abstraction/index.html",
     "queue-carpet/index.html",
+    "which-logs/index.html",
     "balanced-agreement/index.html",
   ]) {
     const html = await fs.readFile(path.join(root, file), "utf8");
@@ -77,18 +78,33 @@ test("all math is pre-rendered with accessible MathML", async () => {
   }
 });
 
+test("the logging essay has a static fallback and loads its controls only there", async () => {
+  for (const file of files) {
+    const html = await fs.readFile(path.join(root, file), "utf8");
+    const isEssay = file === "which-logs/index.html";
+    for (const ext of ["css", "js"])
+      assert.equal(html.includes(`/assets/which-logs.${ext}`), isEssay);
+    if (!isEssay) continue;
+    assert.equal((html.match(/<details class="markdown-details">/g) ?? []).length, 5);
+    assert.equal((html.match(/<table>/g) ?? []).length, 6);
+    assert.match(html, /Saved bit/);
+    assert.match(html, /We’ll log <em>Taken<\/em> only/);
+    assert.match(html, /Astraea and OpenAI Codex wrote this essay together/);
+  }
+});
+
 test("homepage presents independent posts, not a unifying thesis", async () => {
   const html = await fs.readFile(path.join(root, "index.html"), "utf8");
   assert.match(html, /<h1>Writing<\/h1>/);
   assert.match(html, /No demos published yet\./);
-  assert.equal((html.match(/class="post-entry"/g) ?? []).length, 7);
+  assert.equal((html.match(/class="post-entry"/g) ?? []).length, 8);
   assert.doesNotMatch(html, /The guiding question|Five ways into the question|Start with the introduction|introduction\//);
   const groups = [...html.matchAll(/<section id="(essays|papers|demos)"[\s\S]*?<\/section>/g)];
   assert.equal(groups.length, 3);
   for (const group of groups) {
     const dates = [...group[0].matchAll(/<time datetime="([^"]+)"/g)].map(m => m[1]);
     assert.deepEqual(dates, [...dates].sort().reverse());
-    assert.equal((group[0].match(/class="post-entry"/g) ?? []).length, ({essays: 2, papers: 5, demos: 0})[group[1]]);
+    assert.equal((group[0].match(/class="post-entry"/g) ?? []).length, ({essays: 3, papers: 5, demos: 0})[group[1]]);
     assert.doesNotMatch(group[0], group[1] === "essays" ? /<span>Paper<\/span>/ : /<span>Essay<\/span>/);
   }
 });

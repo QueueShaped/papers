@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 const routes = [
   "",
+  "which-logs/",
   "queue-carpet/",
   "generative-abstraction/",
   "growing-width-sat/",
@@ -91,6 +92,43 @@ test("the 33rd bit essay opens from the index and links into its proofs", async 
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
+test("the logging shortcut loses a distinction for two of the queue's four replies", async ({ page }) => {
+  await page.goto("/papers/");
+  await page.getByRole("link", { name: "When Can I Forget?", exact: true }).click();
+  await expect(page).toHaveURL(/\/which-logs\/$/);
+  const replies = page.locator(".replies");
+  await expect(replies.getByRole("radio", { name: "Taken" })).toBeChecked();
+  for (const [name, verdicts] of [
+    ["Neither", ["No", "No"]],
+    ["Accepted", ["No", "Yes"]],
+    ["Taken", ["Yes", "No"]],
+    ["Both", ["Yes", "Yes"]],
+  ]) {
+    await replies.getByRole("radio", { name, exact: true }).check();
+    await expect(replies.locator("tbody td:nth-child(3)")).toHaveText(["0", "0"]);
+    await expect(replies.locator("tbody td:last-child")).toHaveText(verdicts);
+  }
+  await expect(page.locator(".prose a[download][href$='.excalidraw']")).toHaveCount(5);
+  await expect(page.locator(".prose blockquote").last()).toHaveText(
+    "I can forget the difference between two pasts exactly when every possible future gives the same verdict for both.",
+  );
+});
+
+test("a link to a logging plan reveals the table and readers can compare alternatives", async ({ page }) => {
+  await page.goto("/papers/which-logs/#plan-1-2");
+  await expect(page.locator(".prose details[open]")).toHaveCount(1);
+  await expect(page.locator("#plan-1-2")).toBeVisible();
+  await expect(page.locator(".matrix button")).toHaveCount(16);
+  for (const [id, safe] of [["plan-1-2", true], ["plan-2-2", false]]) {
+    const cell = page.locator("#" + id);
+    await cell.click();
+    await expect(cell).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".matrix [aria-pressed=true]")).toHaveCount(1);
+    await expect(page.locator(".verdict")).toContainText(safe ? "Yes" : "No");
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+});
+
 test("content and math remain readable without JavaScript", async ({
   browser,
 }) => {
@@ -108,7 +146,7 @@ test("content and math remain readable without JavaScript", async ({
 
 test("category links jump to distinct essay and paper sections", async ({ page }) => {
   await page.goto("/papers/");
-  await expect(page.locator("#essays .post-entry")).toHaveCount(2);
+  await expect(page.locator("#essays .post-entry")).toHaveCount(3);
   await expect(page.locator("#papers .post-entry")).toHaveCount(5);
   await expect(page.locator("#demos .post-entry")).toHaveCount(0);
   await expect(page.locator("#demos")).toContainText("No demos published yet.");

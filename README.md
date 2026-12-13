@@ -35,6 +35,11 @@ gets the results to an investigator and a dashboard in 32 bits. Split
 the tests across machines or choose the alarm rule a day later and
 the missing bit comes back. Only one of those costs grows with the batch.
 
+**[When Can I Forget?](which-logs/README.md)** follows two pull requests
+that each remove a duplicate log. The [checker](which-logs/check.py)
+shows why the same 44 settings can take 22 bits, two bits or one bit
+to check, depending on when the settings arrive.
+
 ## Contributions
 
 The drafts dated 7 December 2026 propose answers to two questions that the

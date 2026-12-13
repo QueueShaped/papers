@@ -1,6 +1,6 @@
 LEAN ?= lean
 PYTHON ?= python3
-PAPERS := growing-width-sat hitting-set observation-width balanced-agreement queue-carpet
+PAPERS := growing-width-sat hitting-set observation-width balanced-agreement queue-carpet which-logs
 
 .PHONY: check lean examples storage agreement
 check: lean examples
