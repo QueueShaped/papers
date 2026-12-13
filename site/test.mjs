@@ -103,3 +103,51 @@ test("QueueShaped branding and repository links use the current account", async 
   const home = await fs.readFile(path.join(root, "index.html"), "utf8");
   assert.match(home, /class="wordmark"[^>]*>QueueShaped<\/a>/);
 });
+
+// Parser fixtures are deliberately not published as article content.
+const { createMarkdown } = await import("./markdown.mjs");
+const md = createMarkdown();
+test("details render Markdown, math, links, lists, and fenced code", () => {
+  const html = md.render(`::: details Why does it work?
+## Derivation
+
+**Reasoning** with $a+b$ and [a link](#derivation).
+
+- First
+- Second
+
+$$
+a^2+b^2
+$$
+
+\`\`\`js
+const value = "<safe>";
+\`\`\`
+:::
+`);
+  assert.match(html, /^<details class="markdown-details"><summary>Why does it work\?<\/summary>/);
+  for (const fragment of ["<h2>Derivation</h2>", "<strong>Reasoning</strong>", '<a href="#derivation">', "<ul>", "<math ", 'class="katex-display"', '<code class="language-js">', "&lt;safe&gt;"])
+    assert.ok(html.includes(fragment), fragment);
+  assert.doesNotMatch(html, /<details[^>]*\bopen\b|katex-error/);
+  assert.match(html, /<\/div><\/details>\n$/);
+});
+test("details summaries and body HTML cannot inject markup", () => {
+  const html = md.render('::: details <img src=x onerror=alert(1)> & "quoted" *literal* $x$\n<script>alert(1)</script>\n\n[bad](javascript:alert(1))\n:::');
+  assert.match(html, /<summary>&lt;img src=x onerror=alert\(1\)&gt; &amp; &quot;quoted&quot; \*literal\* \$x\$<\/summary>/);
+  assert.match(html, /&lt;script&gt;/);
+  assert.doesNotMatch(html, /<img|<script|href="javascript:/);
+  assert.equal(md.options.html, false);
+});
+test("longer fences support nested details and literal colon code fences", () => {
+  const html = md.render(':::: details Outer\nBefore.\n\n::: details Inner\nInside.\n:::\n\n```text\n:::\n```\n\nAfter.\n::::\n\nOutside.');
+  assert.equal((html.match(/<details /g) ?? []).length, 2);
+  assert.match(html, /Inside\.<\/p>\n<\/div><\/details>/);
+  assert.match(html, /<code class="language-text">:::\n<\/code>/);
+  assert.match(html, /After\.<\/p>\n<\/div><\/details>\n<p>Outside\./);
+});
+test("details require a nonempty summary and do not reinterpret ordinary fences", () => {
+  for (const source of ['::: details\nText\n:::', '::: details   \nText\n:::', '::: other Title\nText\n:::'])
+    assert.doesNotMatch(md.render(source), /<details/);
+  assert.doesNotMatch(md.render('```markdown\n::: details Example\nText\n:::\n```'), /<details/);
+  assert.match(md.render('::: details Unclosed\nText'), /<\/div><\/details>\n$/);
+});

@@ -2,8 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import MarkdownIt from "markdown-it";
-import texmath from "markdown-it-texmath";
+import { createMarkdown } from "./markdown.mjs";
 import katex from "katex";
 import { papers } from "./papers.mjs";
 
@@ -33,11 +32,7 @@ const math = (s, displayMode = true) =>
     strict: "error",
     output: "htmlAndMathml",
   });
-const md = new MarkdownIt({ html: false, typographer: true }).use(texmath, {
-  engine: katex,
-  delimiters: "dollars",
-  katexOptions: { throwOnError: true, strict: "error" },
-});
+const md = createMarkdown();
 const sourceRoute = (target) => {
   if (target === "README.md") return url("about/");
   if (target === "balanced-agreement/paper.md")

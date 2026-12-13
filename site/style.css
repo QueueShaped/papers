@@ -81,6 +81,14 @@ p { margin: 0 0 1.2em; }
 .prose blockquote { border-left: 2px solid var(--rule); margin: 24px 0; padding: 0 0 0 22px; color: var(--muted); }
 .prose img { display: block; margin: 32px auto; }
 .prose hr { border: 0; border-top: 1px solid var(--rule); margin: 40px 0; }
+.markdown-details { min-width: 0; margin: 1.5em 0; border: 1px solid var(--rule); border-radius: 5px; }
+.markdown-details > summary { padding: .8em 1em; cursor: pointer; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
+.markdown-details > summary:hover { background: var(--wash); }
+.markdown-details > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+.markdown-details[open] > summary { border-bottom: 1px solid var(--rule); }
+.details-body { min-width: 0; padding: .2em 1em; }
+.details-body > :first-child { margin-top: 1em; }
+.details-body > :last-child { margin-bottom: 1em; }
 code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .85em; }
 code { background: var(--wash); padding: .12em .3em; border-radius: 3px; overflow-wrap: anywhere; }
 pre { padding: 18px; background: var(--wash); border: 1px solid var(--rule); border-radius: 5px; overflow-x: auto; line-height: 1.7; }
@@ -120,4 +128,9 @@ th { font-weight: 600; }
   pre, blockquote, .result-box { break-inside: avoid; }
   pre { white-space: pre-wrap; }
   .katex-display, table { overflow: visible; }
+  .markdown-details { border: 0; }
+  .markdown-details > summary { padding-inline: 0; break-after: avoid; }
+  .details-body { padding-inline: 0; }
+  /* Native fallback in browsers supporting the details content pseudo-element. */
+  .markdown-details::details-content { content-visibility: visible; display: block; }
 }
