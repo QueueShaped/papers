@@ -2,3 +2,10 @@
 *.olean
 *.ilean
 __pycache__/
+
+# Generated website and local tooling
+node_modules/
+_site/
+.npm-cache/
+playwright-report/
+test-results/

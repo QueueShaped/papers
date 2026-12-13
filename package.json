@@ -1,0 +1,24 @@
+{
+  "name": "grad-ex-machina-papers",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node site/build.mjs",
+    "test": "npm run build && node --test site/test.mjs",
+    "test:browser": "playwright test",
+    "preview": "node site/serve.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@fontsource-variable/source-serif-4": "^5.2.8",
+    "katex": "^0.19.1",
+    "markdown-it": "^14.1.0",
+    "markdown-it-texmath": "^1.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0"
+  }
+}
