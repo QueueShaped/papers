@@ -812,14 +812,7 @@ guarantee I could get from the environment might let me forget something.
 
 **Methods**
 
-Astraea and OpenAI Codex wrote this essay together. Astraea framed
-the missing bit as the price of keeping a choice open. She shaped
-the walkthrough of the two messages, connected the puzzle to the
-Futamura projections and proposed the closing joke.
-
-Codex derived the coding construction and the arguments for separate
-runners and a late choice of rule, checked the literature, drew the
-figures and implemented the [encoder and checks](check.py).
+Astraea and OpenAI Codex wrote this essay together.
 
 The coding, divergence and dimension formulas have established
 histories. We make no priority claim. This draft has had no independent
