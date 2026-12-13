@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test";
 const routes = [
   "",
-  "introduction/",
   "generative-abstraction/",
   "growing-width-sat/",
   "hitting-set/",
@@ -54,20 +53,19 @@ for (const route of routes) {
     }
   });
 }
-test("readers can follow the introduction and chapter contents", async ({
+test("readers can choose an independent post and its contents", async ({
   page,
 }, testInfo) => {
   await page.goto("/papers/");
-  await page.getByRole("link", { name: "Start with the introduction" }).click();
-  await expect(page).toHaveURL(/\/introduction\/$/);
-  if (testInfo.project.name === "mobile")
-    await page.getByText("On this page", { exact: true }).click();
+  await page.getByRole("link", { name: "A queue is queue-shaped", exact: true }).click();
+  await expect(page).toHaveURL(/\/generative-abstraction\/$/);
+  await page.getByText("On this page", { exact: true }).click();
   await page
-    .getByRole("link", { name: "3. Some summaries must be large", exact: true })
+    .getByRole("link", { name: "Give the user a third key", exact: true })
     .click();
-  await expect(page).toHaveURL(/#3-some-summaries-must-be-large$/);
+  await expect(page).toHaveURL(/#give-the-user-a-third-key$/);
   await expect(
-    page.locator('[id="3-some-summaries-must-be-large"]'),
+    page.locator('[id="give-the-user-a-third-key"]'),
   ).toBeInViewport();
   await expect(page.locator(".print-button")).toHaveCount(1);
 });
@@ -84,4 +82,22 @@ test("content and math remain readable without JavaScript", async ({
     }),
   ).toBeVisible();
   await context.close();
+});
+
+test("category links jump to distinct essay and paper sections", async ({ page }) => {
+  await page.goto("/papers/");
+  await expect(page.locator("#essays .post-entry")).toHaveCount(1);
+  await expect(page.locator("#papers .post-entry")).toHaveCount(5);
+  await expect(page.locator("#demos .post-entry")).toHaveCount(0);
+  await expect(page.locator("#demos")).toContainText("No demos published yet.");
+  const categories = page.getByRole("navigation", { name: "Main navigation" });
+  await categories.getByRole("link", { name: /Papers/ }).click();
+  await expect(page).toHaveURL(/#papers$/);
+  await expect(page.locator("#papers-title")).toBeInViewport();
+  await categories.getByRole("link", { name: /Demos/ }).click();
+  await expect(page).toHaveURL(/#demos$/);
+  await expect(page.locator("#demos-title")).toBeInViewport();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Essays", exact: true }).click();
+  await expect(page).toHaveURL(/#essays$/);
+  await expect(page.locator("#essays-title")).toBeInViewport();
 });

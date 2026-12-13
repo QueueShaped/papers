@@ -1,12 +1,4 @@
 // Reading enhancements only: all text, navigation, and math work without JavaScript.
-const progress = document.querySelector(".reading-progress");
-function updateProgress() {
-  const length = document.documentElement.scrollHeight - innerHeight;
-  progress.style.width = `${length > 0 ? (100 * scrollY) / length : 0}%`;
-}
-addEventListener("scroll", updateProgress, { passive: true });
-addEventListener("resize", updateProgress);
-updateProgress();
 document
   .querySelector(".print-button")
   ?.addEventListener("click", () => print());

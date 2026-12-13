@@ -1,4 +1,4 @@
-# The mathematical notebook
+# The QueueShaped blog
 
 A small, static GitHub Pages site. The original research files are not rewritten: the build reads the repository Markdown, renders equations with KaTeX, and copies tracked research sources and PDFs into the published artifact.
 
@@ -25,13 +25,12 @@ To use an existing test browser, set `TEST_BROWSER` to its executable path.
 
 ## Editing
 
-- `site/content/introduction.md`: the new connecting blog post.
-- `site/papers.mjs`: chapter metadata and short reading guides.
-- `site/style.css`: textbook typography, responsive layouts, and print styles.
+- `site/papers.mjs`: post metadata and short reading guides.
+- `site/style.css`: minimal typography, responsive layouts, and print styles.
 - `site/build.mjs`: templates, Markdown rendering, source-link rewriting, asset copying.
 - Original paper and essay Markdown stays in its existing research directories.
 
-The first four paper pages display companion notes with links to the complete PDF drafts. The agreement paper and queue essay have complete HTML editions. Reading guides are editorial additions, not new research claims.
+The first four paper pages display companion notes with links to the complete PDF drafts. The agreement paper and queue essay have complete HTML editions. Reading guides are editorial additions, not new research claims. The home page is an index split into Essays, Papers, and Demos, newest first within each category—not a prescribed reading sequence. The earlier connecting introduction is retained as an unpublished local draft and is not included in the site.
 
 Links in original Markdown are resolved relative to the original file. The introduction uses relative site URLs. All local rendered links and HTML fragments are checked by `npm test`. Research assets must be tracked by Git to be published; this deliberately excludes uncommitted drafts and caches.
 
@@ -39,12 +38,12 @@ Links in original Markdown are resolved relative to the original file. The intro
 
 The workflow builds and checks pull requests. Pushes to `main` also deploy `_site` through the official GitHub Pages actions. In the repository's **Settings → Pages → Build and deployment**, select **GitHub Actions** (not branch-based Jekyll publishing).
 
-The public URL is <https://gradexmachina.github.io/papers/>. No custom domain or paid hosting is needed.
+The public URL is <https://queueshaped.github.io/papers/>. No custom domain or paid hosting is needed.
 
 The default base path is `/papers`. For deployment at a domain root, `BASE_PATH=/ npm run build` builds root-relative links; the included preview and test commands intentionally target the production `/papers/` prefix. If moving to another owner or domain, update the canonical origin and repository URL in the build script as well.
 
 ## Design and privacy
 
-Source Serif 4 (OFL) and KaTeX are self-hosted. Mathematics includes accessible MathML and is rendered at build time; it works without JavaScript. The small reader script adds progress, current-section highlighting, a compact mobile contents list, and printing. No analytics, cookies, remote fonts, or client-side framework.
+The layout uses system sans-serif fonts; KaTeX is self-hosted. Mathematics includes accessible MathML and is rendered at build time; it works without JavaScript. The small reader script adds current-section highlighting and printing; an inline collapsible contents list works without JavaScript. No analytics, cookies, remote fonts, or client-side framework.
 
 The original unreviewed-draft status, attribution, and limits of Lean coverage remain visible. Building the website does **not** validate the mathematical results.

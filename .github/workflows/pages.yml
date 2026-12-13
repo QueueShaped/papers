@@ -1,4 +1,4 @@
-name: Publish mathematical notebook
+name: Publish QueueShaped
 
 on:
   push:
