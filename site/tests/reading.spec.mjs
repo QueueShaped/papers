@@ -110,6 +110,16 @@ test("the compiler listings and timing tables match the archived evidence", asyn
   }
 });
 
+test("the compiler essay opens directly from the Essays index", async ({ page }) => {
+  await page.goto("/papers/#essays");
+  const link = page.locator('#essays a[href="/papers/optimizations/affine-fold/essay/"]');
+  const title = await link.innerText();
+  await link.click();
+  await expect(page).toHaveURL(/\/optimizations\/affine-fold\/essay\/$/);
+  await expect(page.locator("h1")).toHaveText(title);
+  await expect(page.locator("#affine-seed")).toBeVisible();
+});
+
 test("the seed essay compares both methods and links back to the paper", async ({ page }) => {
   const base = "/papers/optimizations/affine-fold/";
   await page.goto(base);
@@ -233,7 +243,7 @@ test("content and math remain readable without JavaScript", async ({
 
 test("category links jump to distinct essay and paper sections", async ({ page }) => {
   await page.goto("/papers/");
-  await expect(page.locator("#essays .post-entry")).toHaveCount(4);
+  await expect(page.locator("#essays .post-entry")).toHaveCount(5);
   await expect(page.locator("#papers .post-entry")).toHaveCount(6);
   await expect(page.locator("#demos .post-entry")).toHaveCount(0);
   await expect(page.locator("#demos")).toContainText("No demos published yet.");

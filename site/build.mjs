@@ -197,14 +197,21 @@ const essays = [
     companionLabel: "Lean companion",
   },
 ];
-// Companion essays have their own reader but share the paper's home-page entry.
-const companionEssays = papers.filter((p) => p.essay).map((p) => ({
+const paperPosts = [...papers].reverse().map((p) => ({
+  ...p,
+  kind: "Paper",
+  isoDate: new Date(`${p.date} 00:00:00 GMT`).toISOString().slice(0, 10),
+}));
+// Each companion has its own entry under Essays, dated with its paper.
+const companionEssays = paperPosts.filter((p) => p.essay).map((p) => ({
   ...p.essay,
   slug: `${p.slug}/essay`,
   sourceFile: `${p.slug}/essay.md`,
   paper: p.slug,
   date: p.date,
+  isoDate: p.isoDate,
 }));
+const allEssays = [...companionEssays, ...essays];
 // Resolve links to a Markdown source through its HTML reader when available.
 const readers = new Map([["README.md", "about/"]]);
 for (const { slug, checks } of [...collections, ...papers, ...essays]) {
@@ -229,9 +236,9 @@ for (const file of tracked) {
 }
 
 const posts = [
-  ...essays.map(e => ({ ...e, kind: "Essay" })),
-  ...[...papers].reverse().map(p => ({ ...p, kind: "Paper", isoDate: `2026-12-${p.date.split(" ")[0].padStart(2,"0")}`, topic: p.category }))
-];
+  ...allEssays.map(e => ({ ...e, kind: "Essay" })),
+  ...paperPosts,
+].sort((a, b) => b.isoDate.localeCompare(a.isoDate));
 const categories = [
   { id: "essays", title: "Essays", kind: "Essay", description: "Long-form explanations and explorations." },
   { id: "papers", title: "Papers", kind: "Paper", description: "Research drafts, with proofs, examples, and source." },
@@ -305,7 +312,7 @@ for (const p of fullPapers) {
     }),
   );
 }
-for (const essay of [...essays, ...companionEssays]) {
+for (const essay of allEssays) {
   if (essay.interactive) {
     for (const ext of ["css", "js"]) {
       const file = `${essay.interactive}.${ext}`;

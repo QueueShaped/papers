@@ -5,6 +5,10 @@ They read best at [queueshaped.github.io/papers](https://queueshaped.github.io/p
 
 ## Essays
 
+**[How a compiler skips 1,000 random numbers](optimizations/affine-fold/essay.md)**
+shows how a compiler works out a shortcut to draw 1,001 before you
+choose the starting number.
+
 **[How do you spell unwrap?](spelling-unwrap/README.md)** gets past a
 linter nine times by changing how the code is written and not what it
 does. Thirty of Clippy's lints, rewritten as questions about facts, find
