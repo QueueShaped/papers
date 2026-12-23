@@ -40,6 +40,11 @@ that each remove a duplicate log. The [checker](which-logs/check.py)
 shows why the same 44 settings can take 22 bits, two bits or one bit
 to check, depending on when the settings arrive.
 
+**[How do you spell unwrap?](spelling-unwrap/README.md)** gets past a
+linter nine times by changing how the code is written and not what it
+does. Thirty of Clippy's lints, rewritten as questions about facts, find
+everything Clippy finds on ten crates and five things it doesn't.
+
 ## Contributions
 
 The drafts dated 7 December 2026 propose answers to two questions that the

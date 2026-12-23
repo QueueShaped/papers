@@ -9,8 +9,8 @@ const files = (await fs.readdir(root, { recursive: true })).filter((f) =>
 );
 const decode = (s) =>
   s.replaceAll("&amp;", "&").replaceAll("&quot;", '"').replaceAll("&#39;", "'");
-test("build creates eleven reading pages and a custom 404", () =>
-  assert.equal(files.length, 12));
+test("build creates twelve reading pages and a custom 404", () =>
+  assert.equal(files.length, 13));
 for (const file of files) {
   test(`${file}: accessible structure, valid math, and local links`, async () => {
     const html = await fs.readFile(path.join(root, file), "utf8");
@@ -97,14 +97,14 @@ test("homepage presents independent posts, not a unifying thesis", async () => {
   const html = await fs.readFile(path.join(root, "index.html"), "utf8");
   assert.match(html, /<h1>Writing<\/h1>/);
   assert.match(html, /No demos published yet\./);
-  assert.equal((html.match(/class="post-entry"/g) ?? []).length, 8);
+  assert.equal((html.match(/class="post-entry"/g) ?? []).length, 9);
   assert.doesNotMatch(html, /The guiding question|Five ways into the question|Start with the introduction|introduction\//);
   const groups = [...html.matchAll(/<section id="(essays|papers|demos)"[\s\S]*?<\/section>/g)];
   assert.equal(groups.length, 3);
   for (const group of groups) {
     const dates = [...group[0].matchAll(/<time datetime="([^"]+)"/g)].map(m => m[1]);
     assert.deepEqual(dates, [...dates].sort().reverse());
-    assert.equal((group[0].match(/class="post-entry"/g) ?? []).length, ({essays: 3, papers: 5, demos: 0})[group[1]]);
+    assert.equal((group[0].match(/class="post-entry"/g) ?? []).length, ({essays: 4, papers: 5, demos: 0})[group[1]]);
     assert.doesNotMatch(group[0], group[1] === "essays" ? /<span>Paper<\/span>/ : /<span>Essay<\/span>/);
   }
 });

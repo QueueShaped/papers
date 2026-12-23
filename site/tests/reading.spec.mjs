@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 const routes = [
   "",
+  "spelling-unwrap/",
   "which-logs/",
   "queue-carpet/",
   "generative-abstraction/",

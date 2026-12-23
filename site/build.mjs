@@ -167,6 +167,14 @@ await fs.copyFile(
 );
 const essays = [
   {
+    slug: "spelling-unwrap",
+    title: "How do you spell unwrap?",
+    date: "23 December 2026",
+    isoDate: "2026-12-23",
+    description: "Nine ways past a linter, and thirty lints rewritten as questions.",
+    topic: "Asking about code",
+  },
+  {
     slug: "which-logs",
     title: "When Can I Forget?",
     date: "13 December 2026",
@@ -285,7 +293,7 @@ for (const essay of essays) {
       route: `${essay.slug}/`,
       source,
       sourceFile,
-      actions: `<a href="${url(essay.slug + "/" + essay.companion)}">${escape(essay.companionLabel)} ↗</a><a href="${repo}/tree/main/${essay.slug}">Original source ↗</a>`,
+      actions: `${essay.companion ? `<a href="${url(essay.slug + "/" + essay.companion)}">${escape(essay.companionLabel)} ↗</a>` : ""}<a href="${repo}/tree/main/${essay.slug}">Original source ↗</a>`,
     }),
   );
 }
