@@ -147,7 +147,7 @@ test("content and math remain readable without JavaScript", async ({
 
 test("category links jump to distinct essay and paper sections", async ({ page }) => {
   await page.goto("/papers/");
-  await expect(page.locator("#essays .post-entry")).toHaveCount(3);
+  await expect(page.locator("#essays .post-entry")).toHaveCount(4);
   await expect(page.locator("#papers .post-entry")).toHaveCount(5);
   await expect(page.locator("#demos .post-entry")).toHaveCount(0);
   await expect(page.locator("#demos")).toContainText("No demos published yet.");
