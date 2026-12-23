@@ -29,6 +29,17 @@ construction, its converse for the queue and the two failure scenarios.
 
 ## Papers
 
+### Optimizations
+
+Working draft · 23 December 2026
+
+[From Collatz parity words to affine loop optimization in LLVM](optimizations/affine-fold/paper.md)
+opens the [optimizations collection](optimizations/README.md). A C++ library
+function discards a thousand draws and returns the next one. After the LLVM
+pass, the answer takes one multiply-add once the constants are loaded.
+The [companion](optimizations/affine-fold/README.md) distinguishes the
+arithmetic proved in Lean from the tested compiler transformation.
+
 ### Exact algorithms, reusable summaries and abstract storage devices
 
 Working drafts · 7–12 December 2026
@@ -166,8 +177,9 @@ profile criterion, the sharp order and the switch for every such $K$.
 
 ## Reading and checking
 
-Each PDF has a standalone Typst source in the same directory. To rebuild
-a paper with Typst 0.15.0, run `typst compile main.typ` in its directory.
+To rebuild a PDF, run `typst compile main.typ` in its directory.
+The five earlier papers use Typst 0.15.0. AffineFold uses 0.15.1
+and the measurements and assembly in its `llvm/` subdirectory.
 
 The formal proofs use [Lean 4.19.0](https://lean-lang.org/install/).
 The [abstract storage](abstract-storage/README.md#reproduce) and

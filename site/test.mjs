@@ -9,8 +9,8 @@ const files = (await fs.readdir(root, { recursive: true })).filter((f) =>
 );
 const decode = (s) =>
   s.replaceAll("&amp;", "&").replaceAll("&quot;", '"').replaceAll("&#39;", "'");
-test("build creates twelve reading pages and a custom 404", () =>
-  assert.equal(files.length, 13));
+test("build creates fifteen reading pages and a custom 404", () =>
+  assert.equal(files.length, 16));
 for (const file of files) {
   test(`${file}: accessible structure, valid math, and local links`, async () => {
     const html = await fs.readFile(path.join(root, file), "utf8");
@@ -57,6 +57,7 @@ test("every research PDF is preserved byte-for-byte", async () => {
     "observation-width",
     "abstract-storage",
     "balanced-agreement",
+    "optimizations/affine-fold",
   ]) {
     const source = await fs.readFile(
       new URL(`../${dir}/main.pdf`, import.meta.url),
@@ -71,10 +72,28 @@ test("all math is pre-rendered with accessible MathML", async () => {
     "queue-carpet/index.html",
     "which-logs/index.html",
     "balanced-agreement/index.html",
+    "optimizations/affine-fold/index.html",
   ]) {
     const html = await fs.readFile(path.join(root, file), "utf8");
     assert.match(html, /<math /);
     assert.doesNotMatch(html, /<script[^>]+src="https?:/);
+  }
+});
+
+test("the optimization collection links to the paper and preserves its sources and data", async () => {
+  const dir = path.join(root, "optimizations/affine-fold");
+  const source = new URL("../optimizations/affine-fold/", import.meta.url);
+  const sitemap = await fs.readFile(path.join(root, "sitemap.xml"), "utf8");
+  for (const route of ["", "affine-fold/", "affine-fold/checks/"])
+    assert.ok(sitemap.includes(`/optimizations/${route}</loc>`));
+  const collection = await fs.readFile(path.join(root, "optimizations/index.html"), "utf8");
+  assert.match(collection, /href="\/papers\/optimizations\/affine-fold\/"/);
+  for (const file of [
+    "paper.md", "main.typ", "Modular.lean", "llvm/AffineFold.cpp",
+    "llvm/affine.csv", "llvm/affine-assembly.json", "llvm/flags.json",
+  ]) {
+    const published = await fs.readFile(path.join(dir, file));
+    assert.deepEqual(published, await fs.readFile(new URL(file, source)), file);
   }
 });
 
@@ -97,14 +116,14 @@ test("homepage presents independent posts, not a unifying thesis", async () => {
   const html = await fs.readFile(path.join(root, "index.html"), "utf8");
   assert.match(html, /<h1>Writing<\/h1>/);
   assert.match(html, /No demos published yet\./);
-  assert.equal((html.match(/class="post-entry"/g) ?? []).length, 9);
+  assert.equal((html.match(/class="post-entry"/g) ?? []).length, 10);
   assert.doesNotMatch(html, /The guiding question|Five ways into the question|Start with the introduction|introduction\//);
   const groups = [...html.matchAll(/<section id="(essays|papers|demos)"[\s\S]*?<\/section>/g)];
   assert.equal(groups.length, 3);
   for (const group of groups) {
     const dates = [...group[0].matchAll(/<time datetime="([^"]+)"/g)].map(m => m[1]);
     assert.deepEqual(dates, [...dates].sort().reverse());
-    assert.equal((group[0].match(/class="post-entry"/g) ?? []).length, ({essays: 4, papers: 5, demos: 0})[group[1]]);
+    assert.equal((group[0].match(/class="post-entry"/g) ?? []).length, ({essays: 4, papers: 6, demos: 0})[group[1]]);
     assert.doesNotMatch(group[0], group[1] === "essays" ? /<span>Paper<\/span>/ : /<span>Essay<\/span>/);
   }
 });

@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createMarkdown } from "./markdown.mjs";
 import katex from "katex";
-import { papers } from "./papers.mjs";
+import { collections, papers } from "./papers.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const out = path.join(root, "_site");
@@ -33,16 +33,7 @@ const math = (s, displayMode = true) =>
     output: "htmlAndMathml",
   });
 const md = createMarkdown();
-const sourceRoute = (target) => {
-  if (target === "README.md") return url("about/");
-  if (target === "balanced-agreement/paper.md")
-    return url("balanced-agreement/");
-  if (target === "balanced-agreement/README.md")
-    return url("balanced-agreement/checks/");
-  if (/^[^/]+\/README\.md$/.test(target))
-    return url(`${target.split("/")[0]}/`);
-  return url(target);
-};
+const fullPapers = papers.filter((p) => p.checks);
 function render(source, sourceFile) {
   const tokens = md.parse(source, {});
   const toc = [];
@@ -80,7 +71,7 @@ function render(source, sourceFile) {
       );
       child.attrSet(
         attr,
-        sourceRoute(resolved) + (fragment ? `#${fragment}` : ""),
+        url(readers.get(resolved) ?? resolved) + (fragment ? `#${fragment}` : ""),
       );
       if (child.type === "image") child.attrSet("loading", "lazy");
       if (attr === "href" && resolved.endsWith(".excalidraw"))
@@ -91,7 +82,7 @@ function render(source, sourceFile) {
 }
 const read = (f) => fs.readFile(path.join(root, f), "utf8");
 const stripTitle = (s) => s.replace(/^# .+\n+/, "");
-const disclosure = `<aside class="review-note"><span class="note-label">A note on status</span> These working drafts await independent review. Astraea directed the research. OpenAI Codex drafted the five papers and developed the mathematical arguments, programs and Lean formalizations. Formal coverage varies by paper. Each essay describes how it was written. <a href="${url("about/")}">Read the methods &amp; caveats&nbsp;↗</a></aside>`;
+const disclosure = `<aside class="review-note"><span class="note-label">A note on status</span> These working drafts await independent review. Astraea directed the research. OpenAI Codex drafted the papers and developed the mathematical arguments, programs and Lean formalizations. Formal coverage varies by paper. Each essay describes how it was written. <a href="${url("about/")}">Read the methods &amp; caveats&nbsp;↗</a></aside>`;
 function shell({ title, description, route = "", content, kind = "page", interactive }) {
   // Initialise an interactive essay before the reader resolves links to its controls.
   const extras = interactive
@@ -206,9 +197,16 @@ const essays = [
     companionLabel: "Lean companion",
   },
 ];
-// Publish only tracked research assets, never build caches or uncommitted drafts.
+// Resolve links to a Markdown source through its HTML reader when available.
+const readers = new Map([["README.md", "about/"]]);
+for (const { slug, checks } of [...collections, ...papers, ...essays]) {
+  readers.set(`${slug}/README.md`, checks ? `${slug}/checks/` : `${slug}/`);
+  if (checks) readers.set(`${slug}/paper.md`, `${slug}/`);
+}
+// Only copy tracked assets for listed papers, essays and collection indexes.
 const dirs = [...papers, ...essays].map((p) => p.slug);
-const tracked = execFileSync("git", ["ls-files", "-z", "--", ...dirs], {
+const indexes = collections.map((c) => `${c.slug}/README.md`);
+const tracked = execFileSync("git", ["ls-files", "-z", "--", ...dirs, ...indexes], {
   cwd: root,
   encoding: "utf8",
 })
@@ -239,15 +237,33 @@ await write("", shell({
   ${categories.map(c => `<section id="${c.id}" class="writing-category" data-category="${c.kind}" aria-labelledby="${c.id}-title"><div class="section-heading"><div><h2 id="${c.id}-title">${c.title}</h2></div><span class="category-total">${posts.filter(p => p.kind === c.kind).length}</span></div>${posts.filter(p => p.kind === c.kind).map(postEntry).join("") || `<p class="category-empty">No ${c.title.toLowerCase()} published yet.</p>`}</section>`).join("")}
   </div><section class="home-disclosure">${disclosure}</section></main>`
 }));
+for (const collection of collections) {
+  const sourceFile = `${collection.slug}/README.md`;
+  await write(
+    collection.slug,
+    article({
+      title: collection.title,
+      dek: collection.description,
+      eyebrow: "Collection",
+      route: `${collection.slug}/`,
+      source: await read(sourceFile),
+      sourceFile,
+    }),
+  );
+}
 for (const p of papers) {
-  const isFull = p.slug === "balanced-agreement";
+  const isFull = Boolean(p.checks);
   const sourceFile = `${p.slug}/${isFull ? "paper.md" : "README.md"}`;
+  const collection = collections.find((c) => p.slug.startsWith(c.slug + "/"));
+  const category = collection
+    ? `<a href="${url(collection.slug + "/")}">${escape(collection.title)}</a>`
+    : escape(p.category);
   await write(
     p.slug,
     article({
       title: p.title,
       dek: p.description,
-      eyebrow: `Paper / ${p.category}`,
+      eyebrow: `Paper / ${category}`,
       route: `${p.slug}/`,
       source: await read(sourceFile),
       sourceFile,
@@ -257,18 +273,25 @@ for (const p of papers) {
     }),
   );
 }
-await write(
-  "balanced-agreement/checks",
-  article({
-    title: "Balanced agreement: proofs & checks",
-    dek: "Formal coverage, exact examples, and reproduction commands for the agreement draft.",
-    eyebrow: "Companion notes / Balanced agreement",
-    route: "balanced-agreement/checks/",
-    source: await read("balanced-agreement/README.md"),
-    sourceFile: "balanced-agreement/README.md",
-    actions: `<a href="${url("balanced-agreement/")}">Read the paper ←</a>`,
-  }),
-);
+for (const p of fullPapers) {
+  const sourceFile = `${p.slug}/README.md`;
+  const route = `${p.slug}/checks/`;
+  const sourceLink = p.checks.linkSource
+    ? `<a href="${repo}/tree/main/${p.slug}">Original source ↗</a>`
+    : "";
+  await write(
+    route,
+    article({
+      title: p.checks.title,
+      dek: p.checks.dek,
+      eyebrow: `Companion notes / ${escape(p.checks.label)}`,
+      route,
+      source: await read(sourceFile),
+      sourceFile,
+      actions: `<a href="${url(p.slug + "/")}">Read the paper ←</a>${sourceLink}`,
+    }),
+  );
+}
 for (const essay of essays) {
   if (essay.interactive) {
     for (const ext of ["css", "js"]) {
@@ -321,13 +344,7 @@ await fs.writeFile(
   }),
 );
 await fs.writeFile(path.join(out, ".nojekyll"), "");
-const routes = [
-  "",
-  "about/",
-  ...essays.map((e) => e.slug + "/"),
-  "balanced-agreement/checks/",
-  ...papers.map((p) => p.slug + "/"),
-];
+const routes = ["", ...readers.values()];
 await fs.writeFile(
   path.join(out, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map((r) => `<url><loc>${origin}${url(r)}</loc></url>`).join("")}</urlset>`,

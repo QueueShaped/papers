@@ -31,9 +31,13 @@ To use an existing test browser, set `TEST_BROWSER` to its executable path.
 - `site/markdown.mjs`: shared safe Markdown, math, and collapsible-block renderer.
 - Original paper and essay Markdown stays in its existing research directories.
 
-The first four paper pages display companion notes with links to the complete PDF drafts. The agreement paper and queue essay have complete HTML editions. Reading guides are editorial additions, not new research claims. The home page is an index split into Essays, Papers, and Demos, newest first within each category—not a prescribed reading sequence. The earlier connecting introduction is retained as an unpublished local draft and is not included in the site.
+The home page lists Essays, Papers, and Demos, newest first within each category. Reading guides are editorial additions. The earlier connecting introduction remains an unpublished local draft.
 
-Links in original Markdown are resolved relative to the original file. The introduction uses relative site URLs. All local rendered links and HTML fragments are checked by `npm test`. Research assets must be tracked by Git to be published; this deliberately excludes uncommitted drafts and caches.
+The first four paper pages display companion notes with links to the complete PDFs. Balanced agreement and affine loop optimization have full HTML editions. To add one, set `checks` in the paper metadata with a `label`, `title` and `dek` for the companion page. The build renders `paper.md` at `<slug>/` and `README.md` at `<slug>/checks/`. Set `checks.linkSource` to add a link to the original GitHub folder.
+
+The `slug` gives the directory in Git and the path under `/papers/`. A collection such as `optimizations` has an entry in `collections` and a `README.md` that links to its papers. Add each finding in its own directory, use the full slug in `papers` (for example `optimizations/affine-fold`) and link to it from the collection README. Its paper appears on the home page and links back to the collection. Source links in Markdown are relative to the original file. The build directs links to Markdown editions to their HTML pages and preserves fragments.
+
+The build copies only Git-tracked research assets, so stage new PDFs and companion files before running `npm test`. The tests check local links and HTML fragments.
 
 ## Collapsible explanations
 

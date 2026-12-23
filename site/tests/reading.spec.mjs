@@ -11,6 +11,9 @@ const routes = [
   "abstract-storage/",
   "balanced-agreement/",
   "balanced-agreement/checks/",
+  "optimizations/",
+  "optimizations/affine-fold/",
+  "optimizations/affine-fold/checks/",
   "about/",
 ];
 for (const route of routes) {
@@ -56,6 +59,56 @@ for (const route of routes) {
     }
   });
 }
+test("the compiler paper opens from the index and links to its checks and sources", async ({ page }) => {
+  const base = "/papers/optimizations/affine-fold/";
+  await page.goto("/papers/");
+  const link = page.locator(`#papers a[href="${base}"]`);
+  const title = await link.innerText();
+  await link.click();
+  await expect(page.locator("h1")).toHaveText(title);
+  await expect(page.locator(".prose .katex-display").first()).toBeVisible();
+  await expect(page.locator(".prose math").first()).toBeAttached();
+  for (const asset of ["main.pdf", "main.typ"]) {
+    await expect(page.locator(`.article-actions a[href="${base}${asset}"]`)).toBeVisible();
+  }
+  await page.locator(`.article-actions a[href="${base}checks/"]`).click();
+  await expect(page).toHaveURL(/\/optimizations\/affine-fold\/checks\/$/);
+  for (const asset of ["Modular.lean", "llvm/AffineFold.cpp", "llvm/affine.csv", "llvm/flags.json"]) {
+    await expect(page.locator(`.prose a[href="${base}${asset}"]`).first()).toBeVisible();
+  }
+  await page.locator(`.article-actions a[href="${base}"]`).click();
+  await expect(page).toHaveURL(/\/optimizations\/affine-fold\/$/);
+});
+
+test("the compiler listings and timing tables match the archived evidence", async ({ page }) => {
+  const base = "/papers/optimizations/affine-fold/";
+  const assembly = await (await page.request.get(base + "llvm/affine-assembly.json")).json();
+  const csv = await (await page.request.get(base + "llvm/affine.csv")).text();
+  const [header, ...lines] = csv.trim().split(/\r?\n/).map(line => line.split(","));
+  const trials = lines.map(row => Object.fromEntries(header.map((k, i) => [k, row[i]])));
+  const measurements = Object.keys(assembly).map(name => {
+    const runs = trials.filter(row => row.case === name);
+    const [stock, plugin] = ["stock", "plugin"].map(build => {
+      const ns = runs.filter(row => row.build === build)
+        .map(row => Number(row.ns)).sort((a, b) => a - b);
+      expect(ns).toHaveLength(60);
+      return (ns[29] + ns[30]) / 2000;
+    });
+    return [runs[0].slots, stock.toFixed(2), plugin.toFixed(2), (stock / plugin).toFixed(2) + "×"];
+  });
+  await page.goto(base);
+  const blocks = await page.locator(".prose pre code.language-asm").allTextContents();
+  const listings = ["skip", "indexed"].flatMap(name => Object.values(assembly[name]));
+  expect(blocks.map(text => text.trim())).toEqual(expect.arrayContaining(listings));
+  for (const route of ["", "checks/"]) {
+    if (route) await page.goto(base + route);
+    const rows = await page.locator(".prose tbody tr").evaluateAll(trs =>
+      trs.map(tr => [...tr.cells].slice(-4).map(td => td.textContent.trim().replaceAll(",", ""))),
+    );
+    for (const result of measurements) expect(rows).toContainEqual(result);
+  }
+});
+
 test("readers can choose an independent post and its contents", async ({
   page,
 }, testInfo) => {
@@ -148,7 +201,7 @@ test("content and math remain readable without JavaScript", async ({
 test("category links jump to distinct essay and paper sections", async ({ page }) => {
   await page.goto("/papers/");
   await expect(page.locator("#essays .post-entry")).toHaveCount(4);
-  await expect(page.locator("#papers .post-entry")).toHaveCount(5);
+  await expect(page.locator("#papers .post-entry")).toHaveCount(6);
   await expect(page.locator("#demos .post-entry")).toHaveCount(0);
   await expect(page.locator("#demos")).toContainText("No demos published yet.");
   const categories = page.getByRole("navigation", { name: "Main navigation" });

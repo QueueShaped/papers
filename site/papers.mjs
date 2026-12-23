@@ -1,3 +1,11 @@
+export const collections = [
+  {
+    slug: "optimizations",
+    title: "Optimizations",
+    description: "How much work can a program skip while preserving the answer?",
+  },
+];
+
 export const papers = [
   {
     slug: "growing-width-sat",
@@ -64,5 +72,29 @@ export const papers = [
     takeaway:
       "This is the sharp order stated for complete balanced-agreement profiles. Keeping only the optimizers loses information: the preferred rules can first diverge at any prescribed integer order of at least four.",
     date: "12 December 2026",
+    checks: {
+      label: "Balanced agreement",
+      title: "Balanced agreement: proofs & checks",
+      dek: "Formal coverage, exact examples, and reproduction commands for the agreement draft.",
+    },
+  },
+  {
+    slug: "optimizations/affine-fold",
+    number: "06",
+    category: "Compilers & formal verification",
+    title: "From Collatz parity words to affine loop optimization in LLVM",
+    short: "Skipping a thousand draws",
+    description:
+      "A C++ generator discards a thousand draws. Can the compiler skip the loop before it knows the seed?",
+    equation: String.raw`x_{i+1}\equiv a x_i+b i+c\pmod{2^w}`,
+    takeaway:
+      "For a fixed count and starting index, one multiply and one add give the final value. A Lean proof reuses a lemma about Collatz paths. The LLVM rewrite is tested separately.",
+    date: "23 December 2026",
+    checks: {
+      label: "Affine loop optimization",
+      title: "Proofs and checks for affine loop optimization",
+      dek: "Trace the shared Lean lemma, build the LLVM pass and reproduce the compiler comparisons.",
+      linkSource: true,
+    },
   },
 ];

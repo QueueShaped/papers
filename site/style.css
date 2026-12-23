@@ -117,6 +117,11 @@ th { font-weight: 600; }
   .prose h2 { font-size: 22px; }
   .result-box { padding: 16px; }
 }
+@media (max-width: 480px) {
+  .prose pre { padding: 10px; }
+  .prose table:has(th:nth-child(5)) { font-size: clamp(12.5px, 4vw, 14px); }
+  .prose table:has(th:nth-child(5)) :is(th, td) { padding-inline: 4px; }
+}
 @media print {
   :root { --ink: #000; --muted: #444; }
   body { font-size: 11pt; }
