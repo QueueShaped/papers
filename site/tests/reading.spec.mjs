@@ -14,6 +14,7 @@ const routes = [
   "optimizations/",
   "optimizations/affine-fold/",
   "optimizations/affine-fold/checks/",
+  "optimizations/affine-fold/essay/",
   "about/",
 ];
 for (const route of routes) {
@@ -109,6 +110,25 @@ test("the compiler listings and timing tables match the archived evidence", asyn
   }
 });
 
+test("the seed essay compares both methods and links back to the paper", async ({ page }) => {
+  const base = "/papers/optimizations/affine-fold/";
+  await page.goto(base);
+  await page.locator(`.article-actions a[href="${base}essay/"]`).click();
+  await expect(page).toHaveURL(/\/optimizations\/affine-fold\/essay\/$/);
+  const seed = page.locator("#pick-a-seed + .affine-fold").getByLabel("Seed", { exact: true });
+  const results = page.locator("#affine-direct, #affine-formula");
+  await seed.fill("4294967296");
+  await expect(seed).toHaveAttribute("aria-invalid", "true");
+  await expect(results).toHaveText(["", ""]);
+  for (const [input, draw] of [["0", "3,907,123,911"], ["4294967295", "319,279,514"]]) {
+    await seed.fill(input);
+    await expect(results).toHaveText([draw, draw]);
+    await expect(page.locator("#affine-status")).toContainText("match");
+  }
+  await page.locator(`.article-actions a[href="${base}"]`).click();
+  await expect(page).toHaveURL(/\/optimizations\/affine-fold\/$/);
+});
+
 test("readers can choose an independent post and its contents", async ({
   page,
 }, testInfo) => {
@@ -195,6 +215,10 @@ test("content and math remain readable without JavaScript", async ({
       name: "1. How much of the experiment must we keep?",
     }),
   ).toBeVisible();
+  await page.goto("/papers/optimizations/affine-fold/essay/");
+  await expect(page.locator("#pick-a-seed")).toBeVisible();
+  await expect(page.locator("#affine-seed")).toHaveCount(0);
+  await expect(page.locator(".prose")).toContainText(/3,?907,?123,?911/);
   await context.close();
 });
 

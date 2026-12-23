@@ -174,7 +174,7 @@ const essays = [
     topic: "Memory and observation",
     companion: "check.py",
     companionLabel: "Check the logging plans",
-    interactive: true,
+    interactive: "which-logs",
   },
   {
     slug: "queue-carpet",
@@ -197,12 +197,22 @@ const essays = [
     companionLabel: "Lean companion",
   },
 ];
+// Companion essays have their own reader but share the paper's home-page entry.
+const companionEssays = papers.filter((p) => p.essay).map((p) => ({
+  ...p.essay,
+  slug: `${p.slug}/essay`,
+  sourceFile: `${p.slug}/essay.md`,
+  paper: p.slug,
+  date: p.date,
+}));
 // Resolve links to a Markdown source through its HTML reader when available.
 const readers = new Map([["README.md", "about/"]]);
 for (const { slug, checks } of [...collections, ...papers, ...essays]) {
   readers.set(`${slug}/README.md`, checks ? `${slug}/checks/` : `${slug}/`);
   if (checks) readers.set(`${slug}/paper.md`, `${slug}/`);
 }
+for (const { slug, sourceFile } of companionEssays)
+  readers.set(sourceFile, `${slug}/`);
 // Only copy tracked assets for listed papers, essays and collection indexes.
 const dirs = [...papers, ...essays].map((p) => p.slug);
 const indexes = collections.map((c) => `${c.slug}/README.md`);
@@ -258,6 +268,9 @@ for (const p of papers) {
   const category = collection
     ? `<a href="${url(collection.slug + "/")}">${escape(collection.title)}</a>`
     : escape(p.category);
+  const essayLink = p.essay
+    ? `<a href="${url(p.slug + "/essay/")}">Read the essay →</a>`
+    : "";
   await write(
     p.slug,
     article({
@@ -267,7 +280,7 @@ for (const p of papers) {
       route: `${p.slug}/`,
       source: await read(sourceFile),
       sourceFile,
-      actions: `<a href="${url(p.slug + "/main.pdf")}">Original PDF ↗</a><a href="${url(p.slug + "/main.typ")}">Typst source ↗</a>${isFull ? `<a href="${url(p.slug + "/checks/")}">Proofs &amp; checks →</a>` : ""}`,
+      actions: `<a href="${url(p.slug + "/main.pdf")}">Original PDF ↗</a><a href="${url(p.slug + "/main.typ")}">Typst source ↗</a>${isFull ? `<a href="${url(p.slug + "/checks/")}">Proofs &amp; checks →</a>` : ""}${essayLink}`,
       extra: `<section class="result-box"><p class="section-label">${isFull ? "At a glance" : "Reading guide"} · ${p.date}</p>${math(p.equation)}<p>${p.takeaway}</p></section>${!isFull ? '<p class="edition-note">Below: the original companion notes and verification guide. The complete mathematical paper is available in the PDF above.</p>' : ""}`,
       next: `<nav class="next-reading" aria-label="More writing"><a href="${url("#library")}">← All writing</a></nav>`,
     }),
@@ -292,14 +305,20 @@ for (const p of fullPapers) {
     }),
   );
 }
-for (const essay of essays) {
+for (const essay of [...essays, ...companionEssays]) {
   if (essay.interactive) {
     for (const ext of ["css", "js"]) {
-      const file = `${essay.slug}.${ext}`;
+      const file = `${essay.interactive}.${ext}`;
       await fs.copyFile(path.join(root, "site", file), path.join(out, "assets", file));
     }
   }
-  const sourceFile = `${essay.slug}/README.md`;
+  const sourceFile = essay.sourceFile ?? `${essay.slug}/README.md`;
+  const github = essay.paper ? `${repo}/blob/main/${sourceFile}` : `${repo}/tree/main/${essay.slug}`;
+  const companion = essay.paper
+    ? `<a href="${url(essay.paper + "/")}">Read the paper ↗</a>`
+    : essay.companion
+      ? `<a href="${url(essay.slug + "/" + essay.companion)}">${escape(essay.companionLabel)} ↗</a>`
+      : "";
   // Keep the README collapsible on GitHub. Convert only its simple disclosure
   // blocks to the site's escaped Markdown containers without enabling raw HTML.
   const source = (await read(sourceFile))
@@ -310,14 +329,14 @@ for (const essay of essays) {
     essay.slug,
     article({
       title: essay.title,
-      interactive: essay.interactive ? essay.slug : undefined,
+      interactive: essay.interactive,
       dek: essay.description,
-      eyebrow: `Essay / ${escape(essay.topic)}`,
+      eyebrow: essay.paper ? `Companion essay / ${essay.date}` : `Essay / ${escape(essay.topic)}`,
       route: `${essay.slug}/`,
       source,
       sourceFile,
-      actions: `${essay.companion ? `<a href="${url(essay.slug + "/" + essay.companion)}">${escape(essay.companionLabel)} ↗</a>` : ""}<a href="${repo}/tree/main/${essay.slug}">Original source ↗</a>`,
-      next: `<nav class="next-reading" aria-label="More writing"><p>The text of this essay is <a href="${repo}/tree/main/${essay.slug}">on GitHub</a>.</p><a href="${url("#library")}">← All writing</a></nav>`,
+      actions: `${companion}<a href="${github}">Original source ↗</a>`,
+      next: `<nav class="next-reading" aria-label="More writing"><p>The text of this essay is <a href="${github}">on GitHub</a>.</p><a href="${url("#library")}">← All writing</a></nav>`,
     }),
   );
 }

@@ -90,6 +90,11 @@ export const papers = [
     takeaway:
       "For a fixed count and starting index, one multiply and one add give the final value. A Lean proof reuses a lemma about Collatz paths. The LLVM rewrite is tested separately.",
     date: "23 December 2026",
+    essay: {
+      title: "Can I choose the seed last?",
+      description: "A four-bit generator shows how to skip a thousand draws before the seed is known.",
+      interactive: "affine-fold",
+    },
     checks: {
       label: "Affine loop optimization",
       title: "Proofs and checks for affine loop optimization",

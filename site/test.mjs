@@ -9,8 +9,8 @@ const files = (await fs.readdir(root, { recursive: true })).filter((f) =>
 );
 const decode = (s) =>
   s.replaceAll("&amp;", "&").replaceAll("&quot;", '"').replaceAll("&#39;", "'");
-test("build creates fifteen reading pages and a custom 404", () =>
-  assert.equal(files.length, 16));
+test("build creates sixteen reading pages and a custom 404", () =>
+  assert.equal(files.length, 17));
 for (const file of files) {
   test(`${file}: accessible structure, valid math, and local links`, async () => {
     const html = await fs.readFile(path.join(root, file), "utf8");
@@ -84,12 +84,12 @@ test("the optimization collection links to the paper and preserves its sources a
   const dir = path.join(root, "optimizations/affine-fold");
   const source = new URL("../optimizations/affine-fold/", import.meta.url);
   const sitemap = await fs.readFile(path.join(root, "sitemap.xml"), "utf8");
-  for (const route of ["", "affine-fold/", "affine-fold/checks/"])
+  for (const route of ["", "affine-fold/", "affine-fold/checks/", "affine-fold/essay/"])
     assert.ok(sitemap.includes(`/optimizations/${route}</loc>`));
   const collection = await fs.readFile(path.join(root, "optimizations/index.html"), "utf8");
   assert.match(collection, /href="\/papers\/optimizations\/affine-fold\/"/);
   for (const file of [
-    "paper.md", "main.typ", "Modular.lean", "llvm/AffineFold.cpp",
+    "paper.md", "essay.md", "main.typ", "Modular.lean", "llvm/AffineFold.cpp",
     "llvm/affine.csv", "llvm/affine-assembly.json", "llvm/flags.json",
   ]) {
     const published = await fs.readFile(path.join(dir, file));
@@ -97,13 +97,17 @@ test("the optimization collection links to the paper and preserves its sources a
   }
 });
 
-test("the logging essay has a static fallback and loads its controls only there", async () => {
+test("the interactive essays keep their static content and load only their own controls", async () => {
   for (const file of files) {
     const html = await fs.readFile(path.join(root, file), "utf8");
-    const isEssay = file === "which-logs/index.html";
-    for (const ext of ["css", "js"])
-      assert.equal(html.includes(`/assets/which-logs.${ext}`), isEssay);
-    if (!isEssay) continue;
+    const logging = file === "which-logs/index.html";
+    const seed = file === "optimizations/affine-fold/essay/index.html";
+    for (const ext of ["css", "js"]) {
+      assert.equal(html.includes(`/assets/which-logs.${ext}`), logging);
+      assert.equal(html.includes(`/assets/affine-fold.${ext}`), seed);
+    }
+    if (seed) assert.match(html, /id="pick-a-seed"/);
+    if (!logging) continue;
     assert.equal((html.match(/<details class="markdown-details">/g) ?? []).length, 5);
     assert.equal((html.match(/<table>/g) ?? []).length, 6);
     assert.match(html, /Saved bit/);
@@ -117,6 +121,7 @@ test("homepage presents independent posts, not a unifying thesis", async () => {
   assert.match(html, /<h1>Writing<\/h1>/);
   assert.match(html, /No demos published yet\./);
   assert.equal((html.match(/class="post-entry"/g) ?? []).length, 10);
+  assert.doesNotMatch(html, /href="\/papers\/optimizations\/affine-fold\/essay\/"/);
   assert.doesNotMatch(html, /The guiding question|Five ways into the question|Start with the introduction|introduction\//);
   const groups = [...html.matchAll(/<section id="(essays|papers|demos)"[\s\S]*?<\/section>/g)];
   assert.equal(groups.length, 3);

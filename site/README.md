@@ -37,6 +37,8 @@ The first four paper pages display companion notes with links to the complete PD
 
 The `slug` gives the directory in Git and the path under `/papers/`. A collection such as `optimizations` has an entry in `collections` and a `README.md` that links to its papers. Add each finding in its own directory, use the full slug in `papers` (for example `optimizations/affine-fold`) and link to it from the collection README. Its paper appears on the home page and links back to the collection. Source links in Markdown are relative to the original file. The build directs links to Markdown editions to their HTML pages and preserves fragments.
 
+A paper can also have a companion essay. Give it an `essay` entry with a `title` and `description`. The build renders `essay.md` at `<slug>/essay/` with links between the essay and paper. Only the paper appears on the home page. To add optional controls, set `essay.interactive` to the shared basename of a CSS and JavaScript file in `site/`. Keep the explanation readable without scripts.
+
 The build copies only Git-tracked research assets, so stage new PDFs and companion files before running `npm test`. The tests check local links and HTML fragments.
 
 ## Collapsible explanations

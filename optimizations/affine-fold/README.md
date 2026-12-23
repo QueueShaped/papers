@@ -1,6 +1,6 @@
 # From Collatz parity words to affine loop optimization in LLVM
 
-**[Read the paper](paper.md)** · [PDF](main.pdf) · [Typst source](main.typ) · [Lean proof](Modular.lean) · [LLVM pass](llvm/AffineFold.cpp)
+**[Read the paper](paper.md)** · [Essay](essay.md) · [PDF](main.pdf) · [Typst source](main.typ) · [Lean proof](Modular.lean) · [LLVM pass](llvm/AffineFold.cpp)
 
 Working draft · 23 December 2026 · Awaiting independent review
 
