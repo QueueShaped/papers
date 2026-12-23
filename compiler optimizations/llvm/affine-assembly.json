@@ -1,0 +1,18 @@
+{
+  "indexed": {
+    "stock": "indexed:\n  mov w8, #-1\n.LBB0_1:\n  add w9, w0, w0, lsl #1\n  add w8, w8, #2\n  cmp w8, #255\n  add w0, w8, w9\n  b.ne .LBB0_1\n  add w0, w9, w8\n  ret",
+    "plugin": "indexed:\n  mov w8, #31104\n  movk w8, #35462, lsl #16\n  add w9, w8, #129\n  madd w0, w0, w9, w8\n  ret"
+  },
+  "flat": {
+    "stock": "flat:\n  mov w8, #128\n.LBB1_1:\n  add w9, w0, w0, lsl #1\n  subs w8, w8, #1\n  add w0, w9, #7\n  b.ne .LBB1_1\n  ret",
+    "plugin": "flat:\n  mov w8, #31233\n  mov w9, #43776\n  movk w8, #35462, lsl #16\n  movk w9, #25814, lsl #16\n  madd w0, w0, w8, w9\n  ret"
+  },
+  "sum": {
+    "stock": "sum:\n  add w0, w0, #4, lsl #12\n  ret",
+    "plugin": "sum:\n  add w0, w0, #4, lsl #12\n  ret"
+  },
+  "skip": {
+    "stock": "skip:\n  mov w8, #62303\n  mov w10, #26125\n  mov x9, #-1000\n  movk w8, #15470, lsl #16\n  movk w10, #25, lsl #16\n.LBB0_1:\n  madd w0, w0, w10, w8\n  adds x9, x9, #1\n  b.lo .LBB0_1\n  madd w0, w0, w10, w8\n  ret",
+    "plugin": "skip:\n  mov w8, #10541\n  mov w9, #64199\n  movk w8, #54746, lsl #16\n  movk w9, #59617, lsl #16\n  madd w0, w0, w8, w9\n  ret"
+  }
+}

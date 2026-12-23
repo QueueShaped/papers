@@ -1,0 +1,14 @@
+name = "affine-loops"
+defaultTargets = ["Modular"]
+
+[leanOptions]
+warningAsError = true
+
+[[lean_lib]]
+name = "Block"
+
+[[lean_lib]]
+name = "Loop"
+
+[[lean_lib]]
+name = "Modular"
