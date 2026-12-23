@@ -1,155 +1,123 @@
-# Can I choose the seed last?
+# How a compiler skips 1,000 random numbers
 
-*A four-bit generator shows how to skip a thousand draws before the seed is known*
+*You only want number 1,001. How can the computer get it without generating the first thousand?*
 
-Give me a number. I'll use it to start a generator, throw away the
-first thousand numbers it produces and hand you the next one.
+Pick a number. Double it and add 1. Now double the result and add 1 again.
+
+Here’s a shorter way to get the same answer. **Multiply your original
+number by 4 and add 3.**
+
+You haven’t told me your number, yet I can already tell you the shortcut.
+We taught a compiler to do the same thing for a C++ random number
+generator.
+
+## Where did the 3 come from?
+
+Say you picked 2. Doubling it and adding 1 gives 5. Doing it again gives 11.
+
+Your starting number got doubled twice. That explains the 4.
+Now follow the two 1s you added.
+
+- The first 1 was part of the 5, so it got doubled in the next step.
+- The second 1 came at the end and stayed a 1.
+
+Together they added 3. So you could go straight to **4 × 2 + 3 = 11**.
+
+Try 10 instead. The long way takes you from 10 to 21 to 43.
+The shortcut gives **4 × 10 + 3 = 43**.
+
+## How do two steps become 1,001?
+
+The shortcut has the same shape as the original rule. You multiply,
+then you add. So you can combine two copies of the shortcut, too.
+
+Multiply by 4 twice and you’ve multiplied by 16. The first 3 you
+added becomes 12, and the second 3 brings the total to 15.
+Now you can do four steps at once.
+
+```text
+2 → 5 → 11 → 23 → 47
+16 × 2 + 15 = 47
+```
+
+To see how to reach 1,001, work backward.
+
+- For 1,001 steps, take the rule for 1,000 and add one more step.
+- For 1,000 steps, use the rule for 500 twice.
+- For 500 steps, use the rule for 250 twice.
+
+Keep halving even counts and subtracting one from odd counts.
+Soon you’re back at one step, whose rule you know. Work forward
+again, combining rules as you go. **However many steps a rule
+covers, you still need just two numbers to describe it.**
+
+## What the compiler found
+
+Here’s what our [C++ program](llvm/skip.cpp) asks a generator to do.
 
 ```cpp
 g.discard(1000);
 return g();
 ```
 
-Actually, take your time choosing. I'll get started on the thousand.
+Throw away the first thousand numbers and give me the next one.
+Even with Clang’s `-Ofast` setting, our program still calculated
+every number it threw away.
 
-What could I possibly do while I wait? The first draw needs your number.
-The second needs the first. Even with a thousand processors, which
-draw would I give the second processor?
+This generator always gives the same sequence for the same starting
+number, called the *seed*. Our [compiler extension](llvm/AffineFold.cpp)
+spotted the rule inside the library. Each step multiplies by
+1,664,525 and adds 1,013,904,223.
 
-## Sixteen possible seeds
+The compiler combines the steps once, when it builds the program.
+When you run it, you supply the seed and the program takes this shortcut.
 
-Let's do it by hand. Our generator triples a number and adds one.
-It has four bits of storage, so 16 wraps around to zero. Pick 5
-and the first four draws go like this.
+**Multiply the seed by 3,587,844,397 and add 3,907,123,911.**
 
-```text
-5 → 0 → 1 → 4 → 13
-```
-
-Now leave the starting number blank. Call it $s$.
-
-One draw gives $3s+1$. Two give $3(3s+1)+1$, or $9s+4$.
-For the next two, we already know how to do two draws. Put
-$9s+4$ in the place where we put $s$.
-
-$$
-9(9s+4)+4 = 81s+40.
-$$
-
-On four bits, 81 wraps to 1 and 40 wraps to 8. Four draws add 8.
-That's how 5 got to 13. Start at 13 and the same four draws take
-you back to 5.
-
-In fact, **eight draws leave every seed where it started**. A thousand
-draws are 125 groups of eight. I can cross them all out. When you
-tell me the seed, I'll triple it, add one and keep the low four bits.
-
-We proved every seed comes back without following any one of them all
-the way around.
-
-## Do we need the cycle?
-
-Look back at the moment we got $9s+4$. We knew how to do four draws
-because the answer to two was itself a rule we could apply twice.
-We could have kept doubling even if nothing had ever simplified to $s$.
-
-In the [C++ example](llvm/skip.cpp), the generator has 32 bits.
-Here are three rules for it. To use a row, multiply your seed by
-the middle number, add the last number and keep the low 32 bits.
-
-| Draws | Multiply by | Add |
-|---:|---:|---:|
-| 1 | 1,664,525 | 1,013,904,223 |
-| 1,000 | 1,013,524,385 | 3,926,946,568 |
-| 1,001 | 3,587,844,397 | 3,907,123,911 |
-
-The first row comes from the library parameters. To make the second,
-write 1,000 in binary, `1111101000`. The first 1 gives you the
-one-draw rule. For each remaining bit, double the number of draws
-covered. If the bit is 1, append one draw. The count goes from
-1 to 3 to 7 to 15, and so on. The last row includes the call to `g()`.
-
-That last row is what I can work out while you choose. It takes
-two numbers to describe the answer for all 4,294,967,296 seeds.
+Both rules store the result in 32 bits. To do that by hand, remove
+whole groups of 4,294,967,296 and keep the remainder. This is called
+*wrapping*. You get the same answer whether you wrap after every
+step or just once at the end.
 
 ## Pick a seed
 
-With seed 0 you get **3,907,123,911**. With seed 1 you get
-**3,200,001,012**. The second answer is smaller because the addition
-wrapped around.
+With seed 1, the shortcut gives 7,494,968,308 before wrapping.
+Subtract 4,294,967,296 and you’re left with **3,200,001,012**.
+That’s exactly what the generator returns on its 1,001st draw.
 
-Here's a tempting way to write the optimizer. Run the loop twice, once
-at 0 and once at 1. The first result gives the number to add. Subtract
-the first from the second, wrapping as usual, and you have the multiplier.
-Why bother reading the loop?
+## Where Collatz comes in
 
-Because I could add $s(s-1)$ to my answer. You'd get the same two
-results. Pick 2 and I'd be off by two.
+We’d already used [the same algebra](Block.lean) in a proof about
+Collatz. In the version we studied, you halve an even number.
+For an odd number, you triple it, add 1 and halve the result.
 
-Two examples determine the coefficients *once we know the function is
-affine*. The compiler looks at the operations in the loop to establish
-that shape. It can then compute both coefficients without trying any
-seeds at all.
+Take **9 → 14 → 7**. You could triple 9, add 1 and divide by 4
+to get straight to 7. That shortcut depends on the first number
+being odd and the next one even. With this generator, every seed
+follows the same rule at every step.
 
-## The part we borrowed from Collatz
+In both cases we used the same few lines of proof to eliminate the
+number in the middle. Lean, a proof checker, verified that
+[combining the rules this way](Modular.lean) gives the same answer
+for every seed, even with wrapping. We tested the compiler code separately.
 
-Start at 9. On odd numbers, triple, add one and halve. On even numbers,
-just halve.
+## Was it worth it?
 
-```text
- 9 → 14 →  7 → 11
-17 → 26 → 13 → 20
-```
+[Jumping ahead in this kind of generator](https://mcnp.lanl.gov/pdf_files/Proceedings_1994_TotANS_Brown_202--203.pdf#page=4)
+is a decades-old technique. Here we left the library alone. We
+never taught the compiler what `discard` means. By recognizing the
+arithmetic, it also sped up [two loops that generate no random
+numbers](llvm/affine.c).
 
-Both paths use the same three rules, in the order odd, even, odd.
-Write down the three equations and eliminate the two intermediate
-values. If you start at $x$ and finish at $y$, you get
+In our [test on one ARM64 core](paper.md#4-measurements-and-scope),
+8,000 calls to the C++ example took 6.51 milliseconds with Clang
+at `-O3` and 0.020 milliseconds with our extension. That’s about **330 times
+faster** for this example. We timed the code with the inputs already
+in memory.
 
-$$
-8y = 9x+7.
-$$
-
-Try 5. It's odd too. But its path goes $5,8,4,2$. On the third step
-it uses the even rule, and our equation no longer applies.
-
-That difference tells us when we can pick the seed last. In the
-generator loop we know the rule at every step. For Collatz we can
-do the calculation for a given sequence of parities. The calculation
-doesn't tell us which sequence an arbitrary seed will follow.
-
-In Lean, both proofs use [the same lemma](Block.lean) to eliminate
-the value between two steps. The [loop proof](Modular.lean) also
-shows we can let the coefficients wrap each time we combine them.
-
-## What the compiler kept
-
-[Jumping ahead in a generator](https://mcnp.lanl.gov/pdf_files/Proceedings_1994_TotANS_Brown_202--203.pdf#page=4)
-is a familiar technique. What surprised us was how little the
-[LLVM pass](llvm/AffineFold.cpp) needed to know about the library.
-After inlining, it could see the arithmetic and the fixed count.
-The pass has no special case for `discard`.
-
-Clang 22.1.8 kept the loop at `-O3` and `-Ofast`. With our pass, the
-[ARM64 code](llvm/affine-assembly.json) loads the two constants from the
-last row and ends with
-
-```asm
-madd w0, w0, w8, w9
-ret
-```
-
-In one [benchmark](paper.md#4-measurements-and-scope), 8,000 dependent
-calls went from 6.51 milliseconds to 19.66 microseconds on the same core.
-That measures the compiled functions and their driver, with the inputs
-already in memory. Lean checks the arithmetic. We tested the compiler
-rewrite separately.
-
-Now ask me for **all** the draws.
-
-The last row of the table still gives the right final number. It doesn't
-write the thousand other numbers you just asked for.
-
-Tell me first which answers you want to keep. You can pick the seed last.
+The compiler needs to know how many steps you want to skip, and you
+have to be willing to throw those results away. But you can pick a
+fresh seed every time you run the program. The same shortcut works.
 
 ---
 

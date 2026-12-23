@@ -117,12 +117,21 @@ test("the seed essay compares both methods and links back to the paper", async (
   await expect(page).toHaveURL(/\/optimizations\/affine-fold\/essay\/$/);
   const seed = page.locator("#pick-a-seed + .affine-fold").getByLabel("Seed", { exact: true });
   const results = page.locator("#affine-direct, #affine-formula");
+  const shortcut = page.locator("#affine-shortcut");
+  await expect(seed).toHaveValue("1");
+  await expect(results).toHaveText(["3,200,001,012", "3,200,001,012"]);
+  await shortcut.locator("summary").click();
+  await expect(shortcut.locator("ol")).toBeVisible();
+  await expect(shortcut).toContainText("7,494,968,308");
   await seed.fill("4294967296");
   await expect(seed).toHaveAttribute("aria-invalid", "true");
   await expect(results).toHaveText(["", ""]);
+  await expect(shortcut).toBeHidden();
   for (const [input, draw] of [["0", "3,907,123,911"], ["4294967295", "319,279,514"]]) {
     await seed.fill(input);
     await expect(results).toHaveText([draw, draw]);
+    await expect(shortcut.locator("ol")).toBeVisible();
+    await expect(shortcut).toContainText(`The remainder is ${draw}.`);
     await expect(page.locator("#affine-status")).toContainText("match");
   }
   await page.locator(`.article-actions a[href="${base}"]`).click();

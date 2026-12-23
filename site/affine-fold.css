@@ -34,11 +34,10 @@
 .affine-fold dd { margin: 2px 0 0; font-size: 20px; font-weight: 600; }
 .affine-fold [data-match="true"] { color: #106052; }
 .affine-fold [data-match="false"] { color: #953920; }
-/* Leave room for both 32-bit coefficients on narrow screens. */
-@media (max-width: 380px) {
-  .prose table { font-size: 13px; }
-  .prose :is(th, td) { padding-inline: 5px; }
-}
+.affine-fold details { margin-top: 12px; border-top: 1px solid var(--rule); font-size: 15px; }
+.affine-fold summary { padding: 12px 0 8px; color: var(--accent); cursor: pointer; }
+.affine-fold details ol { padding-left: 1.5em; margin: 0; overflow-wrap: anywhere; }
+.affine-fold li + li { margin-top: .5em; }
 @media print {
   .affine-fold { display: none; }
 }

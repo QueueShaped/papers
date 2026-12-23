@@ -91,8 +91,8 @@ export const papers = [
       "For a fixed count and starting index, one multiply and one add give the final value. A Lean proof reuses a lemma about Collatz paths. The LLVM rewrite is tested separately.",
     date: "23 December 2026",
     essay: {
-      title: "Can I choose the seed last?",
-      description: "A four-bit generator shows how to skip a thousand draws before the seed is known.",
+      title: "How a compiler skips 1,000 random numbers",
+      description: "You only want number 1,001. How can the computer get it without generating the first thousand?",
       interactive: "affine-fold",
     },
     checks: {
