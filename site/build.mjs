@@ -294,6 +294,7 @@ for (const essay of essays) {
       source,
       sourceFile,
       actions: `${essay.companion ? `<a href="${url(essay.slug + "/" + essay.companion)}">${escape(essay.companionLabel)} ↗</a>` : ""}<a href="${repo}/tree/main/${essay.slug}">Original source ↗</a>`,
+      next: `<nav class="next-reading" aria-label="More writing"><p>The text of this essay is <a href="${repo}/tree/main/${essay.slug}">on GitHub</a>.</p><a href="${url("#library")}">← All writing</a></nav>`,
     }),
   );
 }

@@ -1,4 +1,35 @@
-# Exact algorithms, reusable summaries and abstract storage devices
+# QueueShaped
+
+Essays and research drafts by Astraea, written with AI agents.
+They read best at [queueshaped.github.io/papers](https://queueshaped.github.io/papers/).
+
+## Essays
+
+**[How do you spell unwrap?](spelling-unwrap/README.md)** gets past a
+linter nine times by changing how the code is written and not what it
+does. Thirty of Clippy's lints, rewritten as questions about facts, find
+everything Clippy finds on ten crates and five things it doesn't.
+
+**[When Can I Forget?](which-logs/README.md)** follows two pull requests
+that each remove a duplicate log. The [checker](which-logs/check.py)
+shows why the same 44 settings can take 22 bits, two bits or one bit
+to check, depending on when the settings arrive.
+
+**[Where did the 33rd bit go?](queue-carpet/README.md)** follows eleven
+queues through two tests. A pair of [prefix codes](queue-carpet/check.py)
+gets the results to an investigator and a dashboard in 32 bits. Split
+the tests across machines or choose the alarm rule a day later and
+the missing bit comes back. Only one of those costs grows with the batch.
+
+**[A queue is queue-shaped](generative-abstraction/README.md)** explores how
+to build four billion queues that agree on every ordinary call, then
+uses a restart and a refused write to tell them apart.
+The [Lean companion](generative-abstraction/lean/Queue.lean) checks the
+construction, its converse for the queue and the two failure scenarios.
+
+## Papers
+
+### Exact algorithms, reusable summaries and abstract storage devices
 
 Working drafts · 7–12 December 2026
 
@@ -20,30 +51,6 @@ results in the fifth. All five drafts await independent review.
 | The width of exact observation selection | [PDF](observation-width/main.pdf) · [Typst](observation-width/main.typ) | [Lean and examples](observation-width/README.md) |
 | Unique factorization of finite abstract storage devices | [PDF](abstract-storage/main.pdf) · [Typst](abstract-storage/main.typ) | [Lean proof and audit](abstract-storage/README.md) |
 | What balanced agreement reveals about additive noise | [Read online](balanced-agreement/paper.md) · [PDF](balanced-agreement/main.pdf) · [Typst](balanced-agreement/main.typ) | [Lean and exact checks](balanced-agreement/README.md) |
-
-## Essays
-
-**[A queue is queue-shaped](generative-abstraction/README.md)** explores how
-to build four billion queues that agree on every ordinary call, then
-uses a restart and a refused write to tell them apart.
-The [Lean companion](generative-abstraction/lean/Queue.lean) checks the
-construction, its converse for the queue and the two failure scenarios.
-
-**[Where did the 33rd bit go?](queue-carpet/README.md)** follows eleven
-queues through two tests. A pair of [prefix codes](queue-carpet/check.py)
-gets the results to an investigator and a dashboard in 32 bits. Split
-the tests across machines or choose the alarm rule a day later and
-the missing bit comes back. Only one of those costs grows with the batch.
-
-**[When Can I Forget?](which-logs/README.md)** follows two pull requests
-that each remove a duplicate log. The [checker](which-logs/check.py)
-shows why the same 44 settings can take 22 bits, two bits or one bit
-to check, depending on when the settings arrive.
-
-**[How do you spell unwrap?](spelling-unwrap/README.md)** gets past a
-linter nine times by changing how the code is written and not what it
-does. Thirty of Clippy's lints, rewritten as questions about facts, find
-everything Clippy finds on ten crates and five things it doesn't.
 
 ## Contributions
 
